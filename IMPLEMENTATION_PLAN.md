@@ -1,0 +1,58 @@
+# JobJam — Implementation Plan
+
+Status legend: ✅ done & tested · 🟡 implemented, not fully tested · 🧪 mocked ·
+⛔ blocked by external dependency · ⬜ not started.
+
+## Phase 0 — Repository discovery ✅
+Empty repository. Decisions recorded in `ARCHITECTURE.md`.
+
+## Phase 1 — Foundation ⬜ (in progress)
+1. Monorepo: pnpm workspace, shared tsconfig/eslint/prettier, `.nvmrc`, root scripts.
+2. `docker-compose.yml`: PostgreSQL 17 + Redis 8 for local development; `.env.example`.
+3. `packages/shared`: env/contract Zod schemas, error codes, queue names.
+4. `packages/database`: full Prisma schema of core entities, first migration, client export,
+   tenant-scoped helpers, dev seed.
+5. `apps/api`: config validation, pino logging with redaction, global error filter,
+   Zod pipe, health check (db + redis), auth (register / login / logout / me / sessions),
+   user profile read/update, rate limiting on auth, audit log.
+6. `apps/worker`: Nest application context, BullMQ connection, queue registry, one
+   `notifications` processor as a smoke test.
+7. `apps/web`: Next.js skeleton (Tailwind 4, dark theme tokens), API client, login/register
+   pages wired to the real API, protected app shell placeholder.
+8. Tests: unit (password hashing, session tokens, error filter), integration (auth flow, IDOR
+   on profile), against real Postgres/Redis.
+
+## Phase 2 — Design system and frontend shell ⬜
+Tokens, typography, shadcn/ui primitives restyled (Button, Input, Select, Dialog, Table, Badge,
+Card, Tabs, Switch, Slider, Tooltip, Skeleton), Sidebar + layout, chart components, empty /
+loading / error states. Pages: Overview, Vacancies, Applications (Board/Table), Auto Apply,
+Search Profiles, Integrations, Settings — on dev fixtures clearly separated from real data.
+
+## Phase 3 — Vacancy engine ⬜
+Source adapter contract, mock adapter, HeadHunter adapter (official API, read-only search first),
+normalization, search profiles CRUD + scheduling, dedup, vacancy feed API with filters /
+sorting / cursor pagination, save / ignore / interesting.
+
+## Phase 4 — AI ⬜
+CV upload (PDF/DOCX, safe storage), parsing → structured profile with manual edit, resume
+versions, AI provider abstraction, vacancy fact extraction, deterministic scoring + explanation,
+cover letter generation with tone presets, cost tracking.
+
+## Phase 5 — Applications CRM ⬜
+Applications API, Kanban + table, status history (manual vs verified), notes, submitted letter
+snapshot.
+
+## Phase 6 — Auto Apply ⬜
+Modes manual / assisted / automatic, rules, daily limits in DB transaction, duplicate guard,
+automation log, mock-adapter end-to-end, real submissions only after explicit authorization.
+
+## Phase 7 — More sources ⬜
+Habr Career, Telegram channels, RSS / Greenhouse / Lever / Ashby (public job board APIs).
+
+## Phase 8 — Production readiness ⬜
+Security & performance review, E2E (Playwright), deployment docs, backups, monitoring.
+
+## Prioritized TODO
+1. Phase 1 foundation (current).
+2. Local infrastructure: Docker or native Postgres/Redis on the dev machine.
+3. Phase 2 design system.
