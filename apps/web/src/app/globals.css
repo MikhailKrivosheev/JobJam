@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* Design tokens (dark-first) from docs/design-reference.png and ARCHITECTURE §8.
+   The full design system arrives in Phase 2; components use only these tokens. */
+@theme {
+  --color-background: #171717;
+  --color-sidebar: #141414;
+  --color-surface: #1c1c1c;
+  --color-surface-hover: #242424;
+  --color-border: #303030;
+  --color-foreground: #fafafa;
+  --color-muted: #a1a1a1;
+  --color-primary: #792eff;
+  --color-primary-hover: #8a47ff;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #00cfa6;
+  --color-danger: #f04f4f;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

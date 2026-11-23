@@ -1,0 +1,11 @@
+node_modules
+pnpm-lock.yaml
+dist
+.next
+coverage
+**/generated/**
+**/migrations/**/*.sql
+docs/*.png
+**/next-env.d.ts
+# Hand-aligned architecture record; reformat deliberately, not as a side effect.
+ARCHITECTURE.md

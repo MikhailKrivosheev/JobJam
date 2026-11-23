@@ -1,0 +1,70 @@
+{
+  "common": {
+    "appName": "JobJam",
+    "tagline": "Your AI job search assistant",
+    "loading": "Loading…",
+    "retry": "Try again"
+  },
+  "locale": {
+    "label": "Language",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "toRegister": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Sign up to start your job search",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "toLogin": "Sign in"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "How should we call you",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters"
+    },
+    "logout": "Sign out"
+  },
+  "home": {
+    "title": "Welcome, {name}!",
+    "subtitle": "Your AI agent will start working soon. The main sections arrive in the next phase.",
+    "account": "Account",
+    "email": "Email",
+    "language": "Language",
+    "timezone": "Time zone",
+    "memberSince": "Member since"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "Invalid value",
+    "invalid_email": "Enter a valid email address",
+    "password_too_short": "Password must be at least 8 characters",
+    "password_too_long": "Password is too long",
+    "too_long": "Value is too long",
+    "invalid_timezone": "Unknown time zone"
+  },
+  "errors": {
+    "BAD_REQUEST": "Invalid request",
+    "VALIDATION_FAILED": "Please check the highlighted fields",
+    "UNAUTHENTICATED": "Please sign in",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "FORBIDDEN": "You are not allowed to do this",
+    "ORIGIN_NOT_ALLOWED": "Request rejected for security reasons",
+    "NOT_FOUND": "Not found",
+    "CONFLICT": "Data conflict, please try again",
+    "EMAIL_TAKEN": "An account with this email already exists",
+    "RATE_LIMITED": "Too many attempts. Please wait a minute",
+    "SERVICE_UNAVAILABLE": "Service temporarily unavailable",
+    "INTERNAL_ERROR": "Something went wrong. Please try again later",
+    "NETWORK_ERROR": "Cannot reach the server. Check your connection"
+  }
+}

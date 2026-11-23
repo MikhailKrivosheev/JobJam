@@ -1,0 +1,31 @@
+{
+  "name": "jobjam",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build:packages": "pnpm --filter \"./packages/**\" build",
+    "dev": "pnpm build:packages && pnpm --parallel --filter \"./packages/**\" --filter \"./apps/**\" dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm build:packages && pnpm -r lint",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm build:packages && pnpm -r --workspace-concurrency=1 test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @jobjam/database db:generate",
+    "db:migrate": "pnpm --filter @jobjam/database db:migrate",
+    "db:migrate:deploy": "pnpm --filter @jobjam/database db:migrate:deploy",
+    "db:seed": "pnpm build:packages && pnpm --filter @jobjam/database db:seed",
+    "db:studio": "pnpm --filter @jobjam/database db:studio",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@jobjam/config": "workspace:*",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3"
+  }
+}

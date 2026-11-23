@@ -1,0 +1,24 @@
+{
+  "name": "@jobjam/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.node.json": "./tsconfig.node.json",
+    "./eslint": "./eslint.js",
+    "./prettier": "./prettier.js",
+    "./logging": {
+      "types": "./logging.d.ts",
+      "default": "./logging.js"
+    }
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "globals": "17.14.0",
+    "typescript-eslint": "8.72.1"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
+  }
+}

@@ -4,9 +4,11 @@ Status legend: ✅ done & tested · 🟡 implemented, not fully tested · 🧪 m
 ⛔ blocked by external dependency · ⬜ not started.
 
 ## Phase 0 — Repository discovery ✅
+
 Empty repository. Decisions recorded in `ARCHITECTURE.md`.
 
-## Phase 1 — Foundation ⬜ (in progress)
+## Phase 1 — Foundation ✅
+
 1. Monorepo: pnpm workspace, shared tsconfig/eslint/prettier, `.nvmrc`, root scripts.
 2. `docker-compose.yml`: PostgreSQL 17 + Redis 8 for local development; `.env.example`.
 3. `packages/shared`: env/contract Zod schemas, error codes, queue names.
@@ -22,37 +24,53 @@ Empty repository. Decisions recorded in `ARCHITECTURE.md`.
 8. Tests: unit (password hashing, session tokens, error filter), integration (auth flow, IDOR
    on profile), against real Postgres/Redis.
 
+Done 2026-11-23: all items above implemented and tested (details, deviations and known issues in
+`DEVELOPMENT.md`).
+
 ## Phase 2 — Design system and frontend shell ⬜
+
 Tokens, typography, shadcn/ui primitives restyled (Button, Input, Select, Dialog, Table, Badge,
 Card, Tabs, Switch, Slider, Tooltip, Skeleton), Sidebar + layout, chart components, empty /
 loading / error states. Pages: Overview, Vacancies, Applications (Board/Table), Auto Apply,
 Search Profiles, Integrations, Settings — on dev fixtures clearly separated from real data.
 
 ## Phase 3 — Vacancy engine ⬜
+
 Source adapter contract, mock adapter, HeadHunter adapter (official API, read-only search first),
 normalization, search profiles CRUD + scheduling, dedup, vacancy feed API with filters /
 sorting / cursor pagination, save / ignore / interesting.
 
 ## Phase 4 — AI ⬜
+
 CV upload (PDF/DOCX, safe storage), parsing → structured profile with manual edit, resume
 versions, AI provider abstraction, vacancy fact extraction, deterministic scoring + explanation,
 cover letter generation with tone presets, cost tracking.
 
 ## Phase 5 — Applications CRM ⬜
+
 Applications API, Kanban + table, status history (manual vs verified), notes, submitted letter
 snapshot.
 
 ## Phase 6 — Auto Apply ⬜
+
 Modes manual / assisted / automatic, rules, daily limits in DB transaction, duplicate guard,
 automation log, mock-adapter end-to-end, real submissions only after explicit authorization.
 
 ## Phase 7 — More sources ⬜
+
 Habr Career, Telegram channels, RSS / Greenhouse / Lever / Ashby (public job board APIs).
 
 ## Phase 8 — Production readiness ⬜
+
 Security & performance review, E2E (Playwright), deployment docs, backups, monitoring.
+Deployment: a trusted reverse proxy (nginx / Caddy / load balancer) in front of web and api that
+routes `/api/*` to the API and overwrites `X-Forwarded-For` with `$remote_addr`; `TRUST_PROXY`
+set to exactly that proxy (ARCHITECTURE §3, §8). Mitigations for distributed brute force on one
+account (CAPTCHA / progressive delay / sign-in notifications). Server-side calls from Next to
+the API all come from one IP: rate-limit authenticated requests per session, not per IP.
 
 ## Prioritized TODO
-1. Phase 1 foundation (current).
-2. Local infrastructure: Docker or native Postgres/Redis on the dev machine.
-3. Phase 2 design system.
+
+1. Phase 2 design system and app shell (next).
+2. Email verification and password reset.
+3. Redis-backed rate limiting; expired session cleanup.
