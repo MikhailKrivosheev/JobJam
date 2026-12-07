@@ -1,54 +1,21 @@
 'use client';
 
-import { LOCALES, type Locale, profileSchema } from '@jobjam/shared';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { apiRequest } from '@/shared/api/client';
+import { LOCALES } from '@jobjam/shared';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/shared/lib/cn';
-import { setLocaleCookie } from './actions';
+import { useLocaleSwitch } from '@/shared/i18n/use-locale-switch';
 
-interface LocaleSwitcherProps {
-  persistToProfile?: boolean;
-}
-
-export function LocaleSwitcher({ persistToProfile = false }: LocaleSwitcherProps) {
+/** Compact ru/en toggle for signed-out pages (cookie only, no profile to update). */
+export function LocaleSwitcher() {
   const t = useTranslations('locale');
-  const current = useLocale();
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
-
-  function select(locale: Locale) {
-    if (locale === current) return;
-    setFailed(false);
-    startTransition(async () => {
-      try {
-        await setLocaleCookie(locale);
-        if (persistToProfile) {
-          await apiRequest('/me/profile', {
-            method: 'PATCH',
-            body: { locale },
-            schema: profileSchema,
-          });
-        }
-        router.refresh();
-      } catch (error) {
-        console.error('Locale switch failed', error);
-        setFailed(true);
-      }
-    });
-  }
+  const { locale: current, switchLocale, pending } = useLocaleSwitch({ persistToProfile: false });
 
   return (
     <div
       role="group"
       aria-label={t('label')}
       aria-busy={pending || undefined}
-      className={cn(
-        'inline-flex rounded-control border bg-surface p-0.5',
-        failed ? 'border-danger' : 'border-border',
-      )}
+      className="inline-flex gap-0.5 rounded-control border border-border bg-surface p-0.5"
     >
       {LOCALES.map((locale) => (
         <button
@@ -59,12 +26,12 @@ export function LocaleSwitcher({ persistToProfile = false }: LocaleSwitcherProps
           aria-pressed={locale === current}
           disabled={pending}
           onClick={() => {
-            select(locale);
+            switchLocale(locale);
           }}
           className={cn(
-            'rounded-[calc(var(--radius-control)-2px)] px-2.5 py-1 text-xs font-medium uppercase transition-colors',
+            'focus-ring rounded-item px-2.5 py-1 text-xs font-medium uppercase transition-colors disabled:opacity-60',
             locale === current
-              ? 'bg-primary text-primary-foreground'
+              ? 'bg-surface-hover text-foreground'
               : 'text-muted hover:text-foreground',
           )}
         >

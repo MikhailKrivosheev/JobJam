@@ -3,7 +3,13 @@
     "appName": "JobJam",
     "tagline": "AI-помощник в поиске работы",
     "loading": "Загрузка…",
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "close": "Закрыть",
+    "availableLater": "Будет доступно позже",
+    "errorTitle": "Не удалось загрузить данные",
+    "errorDescription": "Проверьте подключение и попробуйте ещё раз."
   },
   "locale": {
     "label": "Язык",
@@ -31,17 +37,208 @@
       "email": "Электронная почта",
       "password": "Пароль",
       "passwordHint": "Не меньше 8 символов"
-    },
+    }
+  },
+  "nav": {
+    "label": "Основная навигация",
+    "open": "Открыть меню",
+    "skipToContent": "Перейти к содержимому",
+    "overview": "Обзор",
+    "vacancies": "Вакансии",
+    "applications": "Отклики",
+    "autoApply": "Автоотклик",
+    "searchProfiles": "Профили поиска",
+    "integrations": "Интеграции",
+    "settings": "Настройки"
+  },
+  "userMenu": {
+    "settings": "Настройки",
+    "language": "Язык",
     "logout": "Выйти"
   },
-  "home": {
-    "title": "Добро пожаловать, {name}!",
-    "subtitle": "Ваш AI-агент скоро начнёт работу. Основные разделы появятся на следующем этапе.",
-    "account": "Аккаунт",
-    "email": "Почта",
-    "language": "Язык",
-    "timezone": "Часовой пояс",
-    "memberSince": "С нами с"
+  "pages": {
+    "overview": {
+      "title": "Обзор",
+      "welcome": "С возвращением, {name}!",
+      "subtitle": "Сводка по вашему поиску работы"
+    },
+    "vacancies": {
+      "title": "Вакансии",
+      "subtitle": "Подходящие вакансии из подключённых источников"
+    },
+    "applications": {
+      "title": "Отклики",
+      "subtitle": "Ваши отклики и их статусы"
+    },
+    "autoApply": {
+      "title": "Автоотклик",
+      "subtitle": "Правила, по которым агент откликается на вакансии"
+    },
+    "searchProfiles": {
+      "title": "Профили поиска",
+      "subtitle": "Что и где искать: должности, навыки, зарплата, источники"
+    },
+    "integrations": {
+      "title": "Интеграции",
+      "subtitle": "Площадки с вакансиями и их подключение"
+    }
+  },
+  "placeholder": {
+    "title": "Раздел в разработке",
+    "description": "Он появится в одном из ближайших обновлений."
+  },
+  "settings": {
+    "title": "Настройки",
+    "subtitle": "Профиль, язык и безопасность аккаунта",
+    "tabs": {
+      "profile": "Профиль",
+      "security": "Безопасность"
+    },
+    "profile": {
+      "title": "Профиль",
+      "description": "Основные сведения о вас",
+      "email": "Электронная почта",
+      "emailHint": "Почту пока нельзя изменить",
+      "name": "Имя",
+      "namePlaceholder": "Как к вам обращаться",
+      "headline": "Должность",
+      "headlinePlaceholder": "Например, Frontend-разработчик",
+      "location": "Местоположение",
+      "locationPlaceholder": "Например, Москва",
+      "timezone": "Часовой пояс",
+      "timezonePlaceholder": "Выберите часовой пояс",
+      "about": "О себе",
+      "aboutPlaceholder": "Коротко о вашем опыте и о том, что вы ищете",
+      "counter": "{count, number} / {max, number}",
+      "updatedAt": "Изменено {date}",
+      "reset": "Отменить",
+      "saved": "Профиль сохранён"
+    },
+    "language": {
+      "title": "Язык интерфейса",
+      "description": "Выбор сохраняется в вашем профиле.",
+      "label": "Язык"
+    },
+    "sessions": {
+      "title": "Активные сеансы",
+      "description": "Устройства, на которых выполнен вход в ваш аккаунт.",
+      "current": "Это устройство",
+      "unknownDevice": "Неизвестное устройство",
+      "ip": "IP {ip}",
+      "lastActive": "активность {time}",
+      "signedIn": "вход {date}",
+      "revoke": "Завершить",
+      "revokeDevice": "Завершить сеанс «{device}»",
+      "logoutHere": "Выйти",
+      "confirmTitle": "Завершить сеанс?",
+      "confirmDescription": "Устройство «{device}» будет отключено от аккаунта. Чтобы войти с него снова, понадобится пароль.",
+      "confirmAction": "Завершить сеанс",
+      "confirmCurrentTitle": "Выйти на этом устройстве?",
+      "confirmCurrentDescription": "Текущий сеанс будет завершён, и откроется страница входа.",
+      "confirmCurrentAction": "Выйти",
+      "revoked": "Сеанс завершён",
+      "emptyTitle": "Нет активных сеансов",
+      "emptyDescription": "Здесь появятся устройства, на которых вы вошли в аккаунт."
+    }
+  },
+  "devUi": {
+    "title": "Дизайн-система",
+    "subtitle": "Примитивы и их состояния. Страница есть только в режиме разработки.",
+    "sections": {
+      "colors": "Цвета",
+      "typography": "Типографика",
+      "buttons": "Кнопки",
+      "inputs": "Поля ввода",
+      "selection": "Переключатели",
+      "tabs": "Вкладки",
+      "badges": "Метки и статусы",
+      "cards": "Карточки",
+      "table": "Таблица",
+      "overlays": "Всплывающие элементы",
+      "feedback": "Загрузка, пусто, ошибка",
+      "avatars": "Аватары и логотипы"
+    },
+    "sample": {
+      "text": "Быстрый поиск работы с AI-агентом",
+      "primary": "Основная",
+      "secondary": "Вторичная",
+      "outline": "Контурная",
+      "ghost": "Призрачная",
+      "destructive": "Удалить",
+      "small": "Маленькая",
+      "loading": "Сохранение",
+      "disabled": "Недоступна",
+      "generateLetter": "Сгенерировать письмо",
+      "apply": "Откликнуться",
+      "bookmark": "Сохранить вакансию",
+      "openOriginal": "Открыть оригинал",
+      "search": "Поиск вакансий…",
+      "searchLabel": "Поиск вакансий",
+      "position": "Должность",
+      "positionPlaceholder": "Например, Frontend-разработчик",
+      "salary": "Зарплата от",
+      "salaryError": "Введите число",
+      "notes": "Заметки",
+      "format": "Формат работы",
+      "remote": "Удалённо",
+      "hybrid": "Гибрид",
+      "office": "Офис",
+      "remoteOnly": "Только удалённо",
+      "withSalary": "Только с зарплатой",
+      "mixed": "Часть навыков",
+      "autoApply": "Автоотклик",
+      "notifications": "Уведомления",
+      "minScore": "Минимальный процент совпадения",
+      "allVacancies": "Все вакансии",
+      "saved": "Сохранённые",
+      "ignored": "Скрытые",
+      "board": "Доска",
+      "table": "Таблица",
+      "neutral": "Нейтральная",
+      "primaryBadge": "Выбрано",
+      "success": "Совпадение 92%",
+      "warning": "Ниже порога",
+      "danger": "Отказ",
+      "info": "Просмотрено",
+      "agentActive": "Агент активен",
+      "agentPaused": "Агент на паузе",
+      "found": "Найдено",
+      "relevant": "Подходящие",
+      "applied": "Отклики",
+      "interviews": "Собеседования",
+      "vsLastWeek": "за 7 дней",
+      "recent": "Последние вакансии",
+      "recentDescription": "Новые вакансии из ваших источников",
+      "viewAll": "Все",
+      "company": "Компания",
+      "status": "Статус",
+      "match": "Совпадение",
+      "updated": "Обновлено",
+      "openDialog": "Открыть диалог",
+      "dialogTitle": "Новый профиль поиска",
+      "dialogDescription": "Укажите, какие вакансии искать.",
+      "openConfirm": "Подтверждение",
+      "confirmTitle": "Удалить профиль поиска?",
+      "confirmDescription": "Профиль и его настройки будут удалены без возможности восстановления.",
+      "openSheet": "Боковая панель",
+      "sheetTitle": "Senior Frontend Developer",
+      "sheetDescription": "Stripe · Удалённо",
+      "sheetBody": "Здесь будут описание вакансии, требования и AI-анализ.",
+      "menu": "Меню",
+      "menuEdit": "Изменить",
+      "menuPause": "Приостановить",
+      "menuDelete": "Удалить",
+      "tooltip": "Подсказка",
+      "tooltipText": "Подсказка появляется при наведении и фокусе",
+      "toastSuccess": "Успех",
+      "toastError": "Ошибка",
+      "toastSuccessText": "Профиль сохранён",
+      "toastErrorText": "Не удалось сохранить",
+      "progress": "Лимит откликов: {used, number} из {total, number}",
+      "emptyTitle": "Вакансий пока нет",
+      "emptyDescription": "Создайте профиль поиска, и подходящие вакансии появятся здесь.",
+      "emptyAction": "Создать профиль"
+    }
   },
   "validation": {
     "required": "Обязательное поле",

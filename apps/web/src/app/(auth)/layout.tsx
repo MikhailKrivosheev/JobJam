@@ -11,12 +11,12 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between px-6 py-4">
+      <header className="flex items-center justify-between px-4 py-4 sm:px-6">
         <Logo name={t('appName')} />
         <LocaleSwitcher />
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-sm rounded-card border border-border bg-surface p-6 shadow-xl shadow-black/20">
+        <div className="w-full max-w-sm rounded-card border border-border-subtle bg-surface p-6 shadow-overlay">
           {children}
         </div>
       </main>

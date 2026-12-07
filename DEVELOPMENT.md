@@ -4,8 +4,9 @@ Quick start and commands: [`README.md`](README.md). Architecture: [`ARCHITECTURE
 
 ## Current state
 
-Phase 1 (Foundation) is implemented and verified locally (2026-11-23). Phase 2 (design system and
-frontend shell) is next.
+Phase 1 (Foundation) is implemented and verified locally (2026-11-23). Phase 2 Part 1 (design
+system, app shell, Settings on the real API) is implemented and checked in the browser against the
+API (2026-12-07). Parts 2–3 (pages on dev fixtures) are next.
 
 ## Completed work (Phase 1)
 
@@ -75,6 +76,63 @@ packages must be built before apps are type-checked or run — root `dev`, `lint
 
 The Prisma client is generated into `packages/database/src/generated` (git-ignored) by
 `postinstall` and by `build`.
+
+## Phase 2 Part 1 — design system, app shell, Settings (2026-12-07)
+
+| Area       | What exists                                                                                                                                                                                                                                                                                                                                                                      | Status |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Tokens     | `globals.css`: semantic CSS variables on `:root` (dark values) mapped in `@theme inline`; compact type scale 12/13/14/16/20/24/28; radii `mark` / `item` / `control` / `card`; `danger-solid`, `on-danger`, `thumb`; overlay shadow; animations; `focus-ring` utility                                                                                                            | ✅     |
+| Primitives | `src/shared/ui`: Button, IconButton, Input, SearchInput, Textarea, Label, FormField, Select, DropdownMenu, Checkbox, Switch, Slider, Tabs (underline / segmented), Badge, StatusDot, Card, StatCard, Table, Dialog, ConfirmDialog, Sheet, Tooltip, Skeleton, Avatar, CompanyLogo, Progress, Separator, EmptyState, ErrorState, Toaster, DisabledFeature, PageHeader, Logo, Alert | ✅     |
+| `/dev/ui`  | Every primitive and state; `notFound()` in production builds (checked: 404 on `next start`)                                                                                                                                                                                                                                                                                      | ✅     |
+| App shell  | Sidebar (280 px, 7 sections, active state, user menu: settings / language / sign out), top bar + left drawer under `lg`, skip link                                                                                                                                                                                                                                               | ✅     |
+| Sections   | `/vacancies`, `/applications`, `/auto-apply`, `/search-profiles`, `/integrations`, `/` — PageHeader + "in progress" placeholder                                                                                                                                                                                                                                                  | ✅     |
+| Settings   | Tabs Profile / Security. Profile form (`PATCH /me/profile`, only changed fields, server field errors, toast), interface language (profile + cookie), active sessions with revoke and confirm (current session = sign out)                                                                                                                                                        | ✅     |
+| Auth pages | Restyled with FormField / Input                                                                                                                                                                                                                                                                                                                                                  | ✅     |
+
+Tests: `apps/web` now runs Vitest (`pnpm --filter @jobjam/web test`): nav active matching,
+initials and the logo color index, profile form mapping (blank → `null`, changed fields only,
+shared error keys), time zone options, user-agent parsing and session ordering — 22 tests.
+
+Decisions:
+
+- Design system lives in `apps/web/src/shared/ui` (plan), not in a separate `packages/ui`
+  (ARCHITECTURE §1): only the web app uses it.
+- New web dependencies: `radix-ui` 1.8.1, `class-variance-authority` 0.7.1, `clsx` 2.1.1,
+  `tailwind-merge` 3.7.0, `lucide-react` 1.71.0, `sonner` 2.0.8; dev: `vitest` 5.1.0. No
+  `tw-animate-css`: the few animations are keyframes in `globals.css`.
+- Not-yet-implemented actions use `DisabledFeature`: the control gets `aria-disabled` (not
+  `disabled`), so it stays focusable, its click is cancelled, and the reason "Будет доступно позже"
+  / "Available later" is both its tooltip and its accessible description.
+- Any `UNAUTHENTICATED` answer to a query or mutation clears the query cache and goes to `/login`
+  once (`SignedOutRedirect`), including sign-out with an already expired session. Queries are
+  not retried on 4xx; other failures are retried once.
+- Contrast: filled destructive buttons use `danger-solid` (#c62f2f, white text 5.4:1); `danger`
+  (#f04f4f) is only for text on dark surfaces. Company-logo fallbacks use tinted backgrounds with
+  colored letters instead of white on saturated colors.
+- Light-theme readiness: components use only token colors and radii; the active theme comes from
+  `shared/config/theme.ts` (`data-theme` on `<html>`, Toaster theme).
+- Dialogs without a Radix trigger (`ConfirmDialog`) take `returnFocusTo`; the session list
+  returns focus to the "Revoke" button, or to the card title when that row is gone. The mobile
+  drawer opens through `SheetTrigger`, so focus returns to the burger; on open it focuses the
+  current nav item (Radix would otherwise skip all links and land on the user menu).
+- The profile form keeps unsaved edits when the profile changes elsewhere (e.g. a language
+  switch): it resets with `keepDirtyValues`.
+- Inputs and selects use 16 px text below `sm` so iOS Safari does not zoom in on focus.
+- `useLocaleSwitch` and its server action live in `shared/i18n` (used by the locale switcher, the
+  language card and the user menu; features do not import each other).
+- The locale switch now saves the profile first and sets the cookie after it, so a failed PATCH
+  no longer leaves them out of sync; errors are shown as a toast (text, not just colour).
+- `PROFILE_TEXT_LIMITS` is exported from `@jobjam/shared` for the "About" character counter.
+- No "Pro Plan" card or upgrade button (product decision: no billing for now).
+
+Known issues (Part 1):
+
+- No "sign out everywhere" button: the API has no bulk endpoint; sessions are revoked one by one.
+- Time zone select: typing finds a zone only by the start of its name (`Europe/Mos…`), not by a
+  city in the middle; a searchable combobox can replace it in Part 2–3.
+- Sidebar proportions were measured against the mockup at 1440 px: mockup ≈ 283 px sidebar,
+  45 px nav items with a 50 px pitch; ours 280 px, 44 px items, 48 px pitch (slightly denser on
+  purpose). Comparison: `compare-overview-1440.png` in the task folder.
 
 ## Tests performed (2026-11-23)
 
@@ -187,23 +245,19 @@ Manual:
   - queue registry / `enqueue` live in `apps/worker`; move to a package before the API enqueues
     (Phase 3);
   - the health probe does not log why a dependency is down;
-  - locale switcher error is shown by colour only, and the cookie can change while the profile
-    PATCH fails;
-  - logout with an already expired session shows an error instead of redirecting to `/login`;
   - env schema helpers (`NODE_ENV`, `LOG_LEVEL`, `loadConfig`) are duplicated in api and worker;
   - `ownedBy()` is exported but unused; `ARGON2ID_PARAMS` lives in `@jobjam/shared` (server-only);
-    `common.loading` message is unused; the `API_URL` default is defined twice in the web app;
+    the `API_URL` default is defined twice in the web app;
   - `IMPLEMENTATION_PLAN.md` got blank lines after headings from Prettier (whitespace only).
 
 ## Next tasks
 
-1. Phase 2 — design system (`packages/ui`, shadcn/ui primitives on the tokens), sidebar shell,
-   pages on dev fixtures.
+1. Phase 2 Part 2 — shared contracts, dev fixtures, Overview, Vacancies, Vacancy details.
 2. Sync the locale cookie from `User.locale` after login.
 
 ## Prioritized TODO
 
-1. Phase 2 design system and app shell.
+1. Phase 2 Parts 2–3 (pages on dev fixtures).
 2. Email verification and password reset (then make register non-enumerating).
 3. Redis-backed throttler storage (per-IP and email + IP limits shared across instances);
    session cleanup job for expired/revoked sessions.

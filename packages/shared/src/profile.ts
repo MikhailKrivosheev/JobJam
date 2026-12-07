@@ -18,6 +18,8 @@ export const timezoneSchema = z
   .max(64, { error: 'too_long' })
   .refine(isValidTimeZone, { error: 'invalid_timezone' });
 
+export const PROFILE_TEXT_LIMITS = { headline: 160, location: 120, about: 5000 } as const;
+
 const optionalText = (max: number) =>
   z.string().trim().max(max, { error: 'too_long' }).nullable().optional();
 
@@ -38,9 +40,9 @@ export type Profile = z.infer<typeof profileSchema>;
 export const updateProfileRequestSchema = z
   .strictObject({
     name: displayNameSchema.nullable().optional(),
-    headline: optionalText(160),
-    location: optionalText(120),
-    about: optionalText(5000),
+    headline: optionalText(PROFILE_TEXT_LIMITS.headline),
+    location: optionalText(PROFILE_TEXT_LIMITS.location),
+    about: optionalText(PROFILE_TEXT_LIMITS.about),
     locale: localeSchema.optional(),
     timezone: timezoneSchema.optional(),
   })

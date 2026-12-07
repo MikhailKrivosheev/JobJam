@@ -27,12 +27,18 @@ Empty repository. Decisions recorded in `ARCHITECTURE.md`.
 Done 2026-11-23: all items above implemented and tested (details, deviations and known issues in
 `DEVELOPMENT.md`).
 
-## Phase 2 — Design system and frontend shell ⬜
+## Phase 2 — Design system and frontend shell 🟡
 
 Tokens, typography, shadcn/ui primitives restyled (Button, Input, Select, Dialog, Table, Badge,
 Card, Tabs, Switch, Slider, Tooltip, Skeleton), Sidebar + layout, chart components, empty /
 loading / error states. Pages: Overview, Vacancies, Applications (Board/Table), Auto Apply,
 Search Profiles, Integrations, Settings — on dev fixtures clearly separated from real data.
+
+- Part 1 ✅ (2026-12-07): design system (`apps/web/src/shared/ui`, `/dev/ui`), app shell
+  (sidebar, mobile drawer, user menu), placeholder sections, Settings on the real API; checked in
+  the browser at 375 / 768 / 1024 / 1440. Details in `DEVELOPMENT.md`.
+- Part 2 ⬜: shared contracts + fixtures, Overview, Vacancies, Vacancy details.
+- Part 3 ⬜: Applications, Auto Apply, Search Profiles, Integrations.
 
 ## Phase 3 — Vacancy engine ⬜
 
@@ -69,8 +75,14 @@ set to exactly that proxy (ARCHITECTURE §3, §8). Mitigations for distributed b
 account (CAPTCHA / progressive delay / sign-in notifications). Server-side calls from Next to
 the API all come from one IP: rate-limit authenticated requests per session, not per IP.
 
+## Product priority (2026-11-24)
+
+First goal: a working personal tool for the owner's own job search (real sources, AI matching,
+letters, assisted/automatic applications). Billing, plans and subscriptions are out of scope
+until explicitly requested; the `Subscription` table stays unused.
+
 ## Prioritized TODO
 
-1. Phase 2 design system and app shell (next).
+1. Phase 2 Parts 2–3 (next).
 2. Email verification and password reset.
 3. Redis-backed rate limiting; expired session cleanup.

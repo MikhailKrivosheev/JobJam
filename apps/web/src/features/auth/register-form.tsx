@@ -8,11 +8,12 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { apiRequest } from '@/shared/api/client';
+import { applyFieldErrors } from '@/shared/lib/apply-field-errors';
 import { useErrorText } from '@/shared/i18n/use-error-text';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { TextField } from '@/shared/ui/text-field';
-import { applyFieldErrors } from './apply-field-errors';
+import { FormField } from '@/shared/ui/form-field';
+import { Input } from '@/shared/ui/input';
 
 const FIELDS = ['name', 'email', 'password'] as const;
 
@@ -57,37 +58,47 @@ export function RegisterForm() {
       }}
     >
       {register.isError && <Alert>{apiError(register.error)}</Alert>}
-      <TextField
-        label={t('fields.name')}
-        placeholder={t('fields.namePlaceholder')}
-        autoComplete="name"
-        error={fieldError(errors.name?.message)}
-        {...form.register('name', {
-          // An empty optional name means "not provided", not an invalid value.
-          setValueAs: (value: string) => (value.trim() === '' ? undefined : value),
-        })}
-      />
-      <TextField
-        label={t('fields.email')}
-        type="email"
-        autoComplete="email"
-        error={fieldError(errors.email?.message)}
-        {...form.register('email')}
-      />
-      <TextField
+      <FormField label={t('fields.name')} error={fieldError(errors.name?.message)}>
+        {(control) => (
+          <Input
+            {...control}
+            placeholder={t('fields.namePlaceholder')}
+            autoComplete="name"
+            {...form.register('name', {
+              // An empty optional name means "not provided", not an invalid value.
+              setValueAs: (value: string) => (value.trim() === '' ? undefined : value),
+            })}
+          />
+        )}
+      </FormField>
+      <FormField label={t('fields.email')} error={fieldError(errors.email?.message)}>
+        {(control) => (
+          <Input {...control} type="email" autoComplete="email" {...form.register('email')} />
+        )}
+      </FormField>
+      <FormField
         label={t('fields.password')}
-        type="password"
-        autoComplete="new-password"
         hint={t('fields.passwordHint')}
         error={fieldError(errors.password?.message)}
-        {...form.register('password')}
-      />
-      <Button type="submit" loading={busy}>
+      >
+        {(control) => (
+          <Input
+            {...control}
+            type="password"
+            autoComplete="new-password"
+            {...form.register('password')}
+          />
+        )}
+      </FormField>
+      <Button type="submit" loading={busy} className="mt-1">
         {t('register.submit')}
       </Button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-base text-muted">
         {t('register.hasAccount')}{' '}
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link
+          href="/login"
+          className="focus-ring rounded-mark font-medium text-primary-text hover:underline"
+        >
           {t('register.toLogin')}
         </Link>
       </p>

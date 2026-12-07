@@ -1,6 +1,7 @@
 import 'server-only';
 import { type CurrentUser, authResponseSchema } from '@jobjam/shared';
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 const API_URL = process.env.API_URL ?? 'http://127.0.0.1:4000';
@@ -16,3 +17,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!response.ok) throw new Error(`GET /auth/me failed with ${String(response.status)}`);
   return authResponseSchema.parse(await response.json()).user;
 });
+
+/** For protected pages: layouts are not re-rendered on client navigation, so pages check too. */
+export async function requireUser(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
+  return user;
+}

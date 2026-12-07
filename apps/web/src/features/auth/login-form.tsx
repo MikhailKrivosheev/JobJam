@@ -8,11 +8,12 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { apiRequest } from '@/shared/api/client';
+import { applyFieldErrors } from '@/shared/lib/apply-field-errors';
 import { useErrorText } from '@/shared/i18n/use-error-text';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';
-import { TextField } from '@/shared/ui/text-field';
-import { applyFieldErrors } from './apply-field-errors';
+import { FormField } from '@/shared/ui/form-field';
+import { Input } from '@/shared/ui/input';
 
 const FIELDS = ['email', 'password'] as const;
 
@@ -52,26 +53,30 @@ export function LoginForm() {
       }}
     >
       {login.isError && <Alert>{apiError(login.error)}</Alert>}
-      <TextField
-        label={t('fields.email')}
-        type="email"
-        autoComplete="email"
-        error={fieldError(errors.email?.message)}
-        {...form.register('email')}
-      />
-      <TextField
-        label={t('fields.password')}
-        type="password"
-        autoComplete="current-password"
-        error={fieldError(errors.password?.message)}
-        {...form.register('password')}
-      />
-      <Button type="submit" loading={busy}>
+      <FormField label={t('fields.email')} error={fieldError(errors.email?.message)}>
+        {(control) => (
+          <Input {...control} type="email" autoComplete="email" {...form.register('email')} />
+        )}
+      </FormField>
+      <FormField label={t('fields.password')} error={fieldError(errors.password?.message)}>
+        {(control) => (
+          <Input
+            {...control}
+            type="password"
+            autoComplete="current-password"
+            {...form.register('password')}
+          />
+        )}
+      </FormField>
+      <Button type="submit" loading={busy} className="mt-1">
         {t('login.submit')}
       </Button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-base text-muted">
         {t('login.noAccount')}{' '}
-        <Link href="/register" className="font-medium text-primary hover:underline">
+        <Link
+          href="/register"
+          className="focus-ring rounded-mark font-medium text-primary-text hover:underline"
+        >
           {t('login.toRegister')}
         </Link>
       </p>
