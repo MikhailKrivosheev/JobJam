@@ -6,7 +6,9 @@ Quick start and commands: [`README.md`](README.md). Architecture: [`ARCHITECTURE
 
 Phase 1 (Foundation) is implemented and verified locally (2026-11-23). Phase 2 Part 1 (design
 system, app shell, Settings on the real API) is implemented and checked in the browser against the
-API (2026-12-07). Parts 2–3 (pages on dev fixtures) are next.
+API (2026-12-07). Phase 2 Part 2 (shared contracts, dev fixtures, Overview, Vacancies, vacancy
+details) is implemented and checked in the browser (2026-12-08). Part 3 (Applications, Auto Apply,
+Search Profiles, Integrations) is next.
 
 ## Completed work (Phase 1)
 
@@ -127,12 +129,93 @@ Decisions:
 
 Known issues (Part 1):
 
+- Resolved: the "4 Issues" badge of the Next dev overlay on `/dev/ui` (review T4/П2) were next-intl
+  `MISSING_FORMAT: percent` errors from `format.number(x, 'percent')`; fixed in Part 1 by passing
+  `{ style: 'percent' }`. A clean `next dev` run in Part 2 showed no issues on `/` and `/vacancies`.
 - No "sign out everywhere" button: the API has no bulk endpoint; sessions are revoked one by one.
 - Time zone select: typing finds a zone only by the start of its name (`Europe/Mos…`), not by a
   city in the middle; a searchable combobox can replace it in Part 2–3.
 - Sidebar proportions were measured against the mockup at 1440 px: mockup ≈ 283 px sidebar,
   45 px nav items with a 50 px pitch; ours 280 px, 44 px items, 48 px pitch (slightly denser on
   purpose). Comparison: `compare-overview-1440.png` in the task folder.
+
+## Phase 2 Part 2 — contracts, dev fixtures, Overview, Vacancies (2026-12-08)
+
+| Area            | What exists                                                                                                                                                                                                                                                                                                                 | Status |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Contracts       | `@jobjam/shared`: `vacancy.ts` (list item, details, `VacancyMatch`, list query, cursor page with tab counts, user state + `applyVacancyUserStateUpdate`), `overview.ts` (stats, activity, source shares, agent status, automation activity), `pagination.ts`                                                                | ✅     |
+| Data seam       | `entities/{vacancy,overview}/api/source.ts`: fixtures in development, an empty source in production (dynamic import behind `NODE_ENV`, dropped from production bundles — checked)                                                                                                                                           | ✅     |
+| Fixtures        | `src/shared/fixtures/`: 40 vacancies (ru/en, hh / habr / telegram / greenhouse / lever / ashby, two-source merges, RUB/USD/EUR, hour/month/year, scores 45–92, no-salary and no-analysis cases), overview stats, activity, sources, automation log; 300–600 ms latency; output validated with the shared schemas            | ✅     |
+| Overview `/`    | Greeting + agent pill (→ Auto Apply), 4 stat cards, extra metrics strip (awaiting / offers / rejections / conversion), activity area chart (7/30/90 days), sources donut, recent vacancies (→ details), agent activity                                                                                                      | ✅     |
+| Vacancies       | Tabs with counts, debounced search, sort, filters sheet (source, format, employment, salary + currency, min match, skills), 3/2/1-column grid, load more; everything in the URL                                                                                                                                             | ✅     |
+| Vacancy details | Sheet at `?vacancy=<id>`: facts, AI analysis (score ring, sub-scores, matched / missing skills, strengths, concerns, recommendation), description as plain text, requirements, responsibilities, conditions, languages, sources, company; save / interesting / hide / open original; letter and apply are `DisabledFeature` | ✅     |
+| States          | Skeleton / empty / error with retry for every widget; dev-only `?state=loading\|empty\|error`                                                                                                                                                                                                                               | ✅     |
+| Charts          | Recharts 3.11.0 through `shared/ui/chart.tsx` (shadcn wrapper, token colors), `ScoreRing` (plain SVG)                                                                                                                                                                                                                       | ✅     |
+
+Tests: `apps/web` 16 files / 56 tests (fixtures parse, filtering / sorting / cursor pagination, URL
+filter parsing, optimistic page patch, the mutation cache lookup with a details entry in the cache,
+safe URLs, salary formatting, relative time per locale, score bands, source slices, widget state);
+`packages/shared` 2 files / 12 tests.
+
+Decisions:
+
+- `VacancyMatch.recommendation` is `strong_match | possible_match | poor_match`, as in the master
+  prompt; the UI labels are "Стоит откликнуться / Можно рассмотреть / Лучше пропустить".
+- Data comes through one seam per entity. Production builds use an empty source and show empty
+  states until the real APIs land (Phases 3–6).
+- Save, ignore and "interesting" live in memory: they survive client navigation and reset on reload.
+  Saving and ignoring exclude each other; "ignore" shows an Undo toast. Updates are optimistic in
+  every cached list (cards leave a tab at once, tab counts and totals shift), then lists are
+  refetched. Marks of one vacancy run one after another (TanStack mutation `scope` per vacancy id).
+- When a card leaves the open tab (hide, unsave on "Saved", restore on "Hidden"), focus moves to the
+  next card's title, else the previous one, else the tab panel.
+- External data is never trusted at render time: links are rendered only for http(s) URLs, logos only
+  for same-origin paths or http(s) (the contract allows https logos only), `?vacancy=` must be a
+  UUID.
+- `ScoreRing` is plain SVG, so `/vacancies` does not load Recharts (only `/` and `/dev/ui` do;
+  checked in the build's client reference manifests).
+- Filters, search, tab, sort and the open vacancy are kept in the URL through native
+  `history.pushState` / `replaceState` (Next syncs `useSearchParams`, no server round trip). Search
+  replaces history; other changes push. Closing a vacancy opened from the list goes Back.
+- Salary comparisons in fixtures use fixed rates (USD 90, EUR 98 RUB) and convert hour / year to a
+  month; the real API owns this later.
+- Relative time: English uses the `narrow` style ("2h ago"), Russian `short` ("2 ч назад"), because
+  CLDR's Russian `narrow` is "-2 ч".
+- `en.json` is type-checked against `ru.json` (`satisfies` in `src/i18n/request.ts`): a missing
+  English key fails `typecheck`.
+- Blocks not in the mockup, designed in its language: extra metrics strip under the stat cards,
+  agent activity card (modeled on "Recent Automation Activity" from the Auto Apply screen), the
+  filters sheet, the vacancy details sheet, a card menu (details / interesting / hide), "interesting"
+  and application-status badges on cards, a legend on the activity chart.
+- The mockup's split "Filters ▾" button has no defined second action; a single "Filters" button with
+  an active-filter count is used, and sorting is a separate select.
+
+Type sizes measured on the mockup (1440 px). Two methods: cap height of capitals and text width
+re-measured in Inter with canvas. The mockup is not consistent between screens.
+
+| Element                       | Cap height | Width       | Used                         |
+| ----------------------------- | ---------- | ----------- | ---------------------------- |
+| Navigation item               | ≈ 16–19    | 15.0        | 15 (new `text-md`)           |
+| Page title (Overview)         | ≈ 27       | 23.2        | 24                           |
+| Page title (Vacancies)        | ≈ 24       | 21.2        | 24                           |
+| Page subtitle                 | ≈ 16       | 14.6        | 15                           |
+| Stat value                    | ≈ 35       | 31–32       | 32 (new `text-4xl`)          |
+| Stat label / delta line       | —          | 13.9 / 14.9 | 14                           |
+| Card title                    | —          | 16          | 16 (`CardTitle` → `text-lg`) |
+| Vacancy title in rows / cards | —          | 15.5 / 14.5 | 15                           |
+
+Layout at 1440 px vs mockup: stat cards 260×150 at y 138 (mockup ≈ 256×158 at y ≈ 143), activity /
+sources cards 596 / 476 px wide (≈ 589 / 473), vacancy cards 352 px wide with 16 px gaps (≈ 360 /
+17). Comparisons: `compare-overview-1440.png`, `compare-vacancies-1440.png` in the task folder.
+
+Known issues (Part 2):
+
+- Company logos are letter fallbacks: fixtures have no logo images (no external hosts).
+- Source links in fixtures point to real job boards with made-up ids (they open a 404 there).
+- AI analysis texts in fixtures are in the vacancy's language, not in the interface language.
+- The Next dev overlay may show a stale hydration warning after quick successive edits of a
+  server-rendered component; it disappears after restarting `next dev` (checked: no issues on a
+  clean start).
 
 ## Tests performed (2026-11-23)
 
@@ -252,7 +335,7 @@ Manual:
 
 ## Next tasks
 
-1. Phase 2 Part 2 — shared contracts, dev fixtures, Overview, Vacancies, Vacancy details.
+1. Phase 2 Part 3 — Applications, Auto Apply, Search Profiles, Integrations.
 2. Sync the locale cookie from `User.locale` after login.
 
 ## Prioritized TODO

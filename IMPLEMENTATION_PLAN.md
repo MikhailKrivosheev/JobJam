@@ -37,7 +37,9 @@ Search Profiles, Integrations, Settings — on dev fixtures clearly separated fr
 - Part 1 ✅ (2026-12-07): design system (`apps/web/src/shared/ui`, `/dev/ui`), app shell
   (sidebar, mobile drawer, user menu), placeholder sections, Settings on the real API; checked in
   the browser at 375 / 768 / 1024 / 1440. Details in `DEVELOPMENT.md`.
-- Part 2 ⬜: shared contracts + fixtures, Overview, Vacancies, Vacancy details.
+- Part 2 ✅ (2026-12-08): shared vacancy / overview contracts, dev fixtures behind a data-source
+  seam (absent from production builds), Overview, Vacancies, vacancy details sheet; checked in the
+  browser at 375 / 768 / 1024 / 1440, ru and en.
 - Part 3 ⬜: Applications, Auto Apply, Search Profiles, Integrations.
 
 ## Phase 3 — Vacancy engine ⬜

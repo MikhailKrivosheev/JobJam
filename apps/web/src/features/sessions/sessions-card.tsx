@@ -95,7 +95,9 @@ export function SessionsCard() {
       <RevokeDialog
         session={target}
         open={dialogOpen}
-        onClose={() => {
+        onClose={(rowGone) => {
+          // The row disappears after the refetch, so focus goes straight to the card title.
+          if (rowGone) openerRef.current = null;
           setDialogOpen(false);
         }}
         // The revoked row may already be gone from the refetched list; then the card title.
@@ -160,7 +162,7 @@ function RevokeDialog({
 }: {
   session: SessionInfo | null;
   open: boolean;
-  onClose: () => void;
+  onClose: (rowGone: boolean) => void;
   returnFocusTo: () => HTMLElement | null;
 }) {
   const t = useTranslations('settings.sessions');
@@ -177,20 +179,20 @@ function RevokeDialog({
         return;
       }
       toast.success(t('revoked'));
-      close();
+      close(true);
     },
     onError: (error) => {
       // Already revoked or expired elsewhere: the list is simply stale.
-      if (error instanceof ApiError && error.code === 'NOT_FOUND') close();
+      if (error instanceof ApiError && error.code === 'NOT_FOUND') close(true);
     },
     // After signing out the cache is cleared; refetching would only produce another 401.
     onSettled: (_data, _error, target) =>
       target.current ? undefined : queryClient.invalidateQueries({ queryKey: queryKeys.sessions }),
   });
 
-  function close() {
+  function close(rowGone = false) {
     revoke.reset();
-    onClose();
+    onClose(rowGone);
   }
 
   const current = session?.current ?? false;

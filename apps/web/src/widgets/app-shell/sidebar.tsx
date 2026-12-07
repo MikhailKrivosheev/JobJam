@@ -31,7 +31,7 @@ export function Sidebar({ user, onNavigate }: { user: ShellUser; onNavigate?: ()
                   onClick={onNavigate}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'focus-ring flex h-11 items-center gap-3 rounded-control px-3 text-base transition-colors',
+                    'focus-ring flex h-11 items-center gap-3 rounded-control px-3 text-md transition-colors',
                     active
                       ? 'bg-surface-raised font-medium text-foreground'
                       : 'text-muted hover:bg-surface-hover/60 hover:text-foreground',

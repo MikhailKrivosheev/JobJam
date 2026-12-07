@@ -32,26 +32,46 @@ export function StatCard({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col gap-2 rounded-card border border-border-subtle bg-surface p-4',
+        'flex min-w-0 flex-col gap-2.5 rounded-card border border-border-subtle bg-surface p-5',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="truncate text-sm text-muted">{label}</h3>
+        <p className="truncate text-base text-muted">{label}</p>
         {Icon && (
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-raised text-muted">
             <Icon aria-hidden className="size-4" />
           </span>
         )}
       </div>
-      <p className="-mt-1 truncate text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="-mt-1 truncate text-4xl font-semibold tracking-tight tabular-nums">{value}</p>
       {(delta ?? hint) && (
-        <p className="truncate text-xs text-muted">
+        <p className="line-clamp-2 text-base text-muted">
           {delta && <span className={cn('font-medium', DELTA_TONES[deltaTone])}>{delta}</span>}
           {delta && hint && ' '}
-          {hint}
+          {/* Next to a delta the comparison text is too long for half a phone screen. */}
+          {hint && <span className={cn(delta && 'max-sm:sr-only')}>{hint}</span>}
         </p>
       )}
     </section>
+  );
+}
+
+export function StatCardSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'flex flex-col gap-3 rounded-card border border-border-subtle bg-surface p-5',
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between">
+        <span className="h-4 w-20 animate-pulse rounded-control bg-surface-raised" />
+        <span className="size-8 animate-pulse rounded-control bg-surface-raised" />
+      </div>
+      <span className="h-10 w-24 animate-pulse rounded-control bg-surface-raised" />
+      <span className="h-3 w-32 animate-pulse rounded-control bg-surface-raised" />
+    </div>
   );
 }

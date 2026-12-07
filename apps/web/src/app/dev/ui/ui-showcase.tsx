@@ -80,6 +80,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { Textarea } from '@/shared/ui/textarea';
 import { toast } from '@/shared/ui/toaster';
 import { Tooltip } from '@/shared/ui/tooltip';
+import { ChartsShowcase } from './charts-showcase';
 
 const COLOR_TOKENS = [
   'background',
@@ -584,6 +585,10 @@ export function UiShowcase() {
             />
           </Card>
         </div>
+      </Section>
+
+      <Section title={t('sections.charts')}>
+        <ChartsShowcase />
       </Section>
 
       <Section title={t('sections.avatars')}>

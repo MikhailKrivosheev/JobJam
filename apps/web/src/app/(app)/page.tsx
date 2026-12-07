@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/shared/api/server';
-import { SectionPlaceholder } from '@/widgets/section-placeholder';
+import { OverviewView } from '@/widgets/overview/overview-view';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('pages.overview');
+  const t = await getTranslations('overview');
   return { title: t('title') };
 }
 
 export default async function OverviewPage() {
   const user = await requireUser();
-  const t = await getTranslations('pages.overview');
-  return (
-    <SectionPlaceholder
-      title={t('welcome', { name: user.name ?? user.email })}
-      subtitle={t('subtitle')}
-    />
-  );
+  return <OverviewView name={user.name ?? user.email} />;
 }

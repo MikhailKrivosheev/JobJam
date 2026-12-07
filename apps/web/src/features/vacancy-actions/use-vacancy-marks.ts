@@ -1,0 +1,60 @@
+'use client';
+
+import {
+  applyVacancyUserStateUpdate,
+  type VacancyListItem,
+  type VacancyListTab,
+  type VacancyUserStateUpdate,
+} from '@jobjam/shared';
+import { useTranslations } from 'next-intl';
+import { useVacancyAction } from '@/entities/vacancy/api/queries';
+import { belongsToTab } from '@/entities/vacancy/model/page-cache';
+import { toast } from '@/shared/ui/toaster';
+
+export interface LeaveOptions {
+  /** The list tab the control sits in; a mark that moves the card out of it calls `onLeave`. */
+  tab?: VacancyListTab;
+  onLeave?: () => void;
+}
+
+export function useVacancyMarks(
+  vacancy: Pick<VacancyListItem, 'id' | 'userState'>,
+  { tab, onLeave }: LeaveOptions = {},
+) {
+  const t = useTranslations('vacancy.actions');
+  const action = useVacancyAction(vacancy.id);
+  const state = vacancy.userState;
+
+  function run(update: VacancyUserStateUpdate) {
+    // Called before the optimistic update removes the card, while its neighbours are still known.
+    if (tab && onLeave && !belongsToTab(applyVacancyUserStateUpdate(state, update), tab)) {
+      onLeave();
+    }
+    action.mutate(update);
+  }
+
+  return {
+    toggleSaved() {
+      run({ saved: !state.saved });
+    },
+    toggleInteresting() {
+      run({ interesting: !state.interesting });
+    },
+    toggleIgnored() {
+      if (state.ignored) {
+        run({ ignored: false });
+        return;
+      }
+      run({ ignored: true });
+      // Shown right away: the card leaves the list optimistically and unmounts before success.
+      toast(t('ignoredToast'), {
+        action: {
+          label: t('undo'),
+          onClick: () => {
+            action.mutate({ ignored: false, saved: state.saved });
+          },
+        },
+      });
+    },
+  };
+}

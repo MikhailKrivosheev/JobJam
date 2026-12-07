@@ -57,15 +57,6 @@
     "logout": "Выйти"
   },
   "pages": {
-    "overview": {
-      "title": "Обзор",
-      "welcome": "С возвращением, {name}!",
-      "subtitle": "Сводка по вашему поиску работы"
-    },
-    "vacancies": {
-      "title": "Вакансии",
-      "subtitle": "Подходящие вакансии из подключённых источников"
-    },
     "applications": {
       "title": "Отклики",
       "subtitle": "Ваши отклики и их статусы"
@@ -86,6 +77,273 @@
   "placeholder": {
     "title": "Раздел в разработке",
     "description": "Он появится в одном из ближайших обновлений."
+  },
+  "sources": {
+    "mock": "Тестовый источник",
+    "hh": "HeadHunter",
+    "habr": "Хабр Карьера",
+    "telegram": "Telegram",
+    "rss": "RSS",
+    "greenhouse": "Greenhouse",
+    "lever": "Lever",
+    "ashby": "Ashby",
+    "other": "Другие"
+  },
+  "vacancy": {
+    "matchScore": "Совпадение",
+    "noAnalysis": "Анализ в очереди",
+    "openOn": "Открыть на {host}",
+    "interesting": "Интересная",
+    "moreSkills": "Ещё {count, plural, one {# навык} few {# навыка} many {# навыков} other {# навыка}}: {skills}",
+    "salary": {
+      "from": "от {amount}",
+      "to": "до {amount}",
+      "notSpecified": "Зарплата не указана",
+      "period": {
+        "hour": "{amount} в час",
+        "month": "{amount}",
+        "year": "{amount} в год"
+      }
+    },
+    "workFormat": {
+      "remote": "Удалённо",
+      "hybrid": "Гибрид",
+      "office": "Офис"
+    },
+    "employmentType": {
+      "full_time": "Полная занятость",
+      "part_time": "Частичная занятость",
+      "contract": "Контракт",
+      "internship": "Стажировка"
+    },
+    "seniority": {
+      "intern": "Стажёр",
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "lead": "Lead"
+    },
+    "recommendation": {
+      "strong_match": "Стоит откликнуться",
+      "possible_match": "Можно рассмотреть",
+      "poor_match": "Лучше пропустить"
+    },
+    "applicationStatus": {
+      "draft": "Черновик отклика",
+      "queued": "Отклик в очереди",
+      "submitted": "Отклик отправлен",
+      "viewed": "Отклик просмотрен",
+      "interview": "Собеседование",
+      "offer": "Оффер",
+      "rejected": "Отказ",
+      "withdrawn": "Отклик отозван",
+      "failed": "Отклик не отправлен"
+    },
+    "actions": {
+      "save": "Сохранить",
+      "savedLabel": "Сохранено",
+      "ignore": "Скрыть",
+      "unignore": "Вернуть в список",
+      "markInteresting": "Отметить как интересную",
+      "unmarkInteresting": "Снять отметку «Интересная»",
+      "more": "Действия с вакансией «{title}»",
+      "openDetails": "Подробнее",
+      "generateLetter": "Сгенерировать письмо",
+      "apply": "Откликнуться",
+      "ignoredToast": "Вакансия скрыта",
+      "undo": "Отменить",
+      "saveTitle": "Сохранить «{title}»",
+      "unsaveTitle": "Убрать «{title}» из сохранённых"
+    },
+    "openTitleOn": "Открыть «{title}» на {host}"
+  },
+  "vacancies": {
+    "title": "Вакансии",
+    "loading": "Загружаем вакансии…",
+    "tabs": {
+      "label": "Списки вакансий",
+      "all": "Все вакансии",
+      "saved": "Сохранённые",
+      "ignored": "Скрытые",
+      "allShort": "Все"
+    },
+    "search": "Поиск вакансий…",
+    "searchLabel": "Поиск по вакансиям",
+    "sort": {
+      "label": "Сортировка",
+      "relevance": "По совпадению",
+      "newest": "Сначала новые",
+      "salary": "По зарплате"
+    },
+    "filters": {
+      "open": "Фильтры",
+      "title": "Фильтры",
+      "description": "Покажем только подходящие вакансии",
+      "activeCount": "{count, plural, one {активен # фильтр} few {активно # фильтра} many {активно # фильтров} other {активно # фильтра}}",
+      "source": "Источник",
+      "format": "Формат работы",
+      "employment": "Занятость",
+      "salary": "Зарплата от",
+      "salaryPlaceholder": "Например, 200000",
+      "currency": "Валюта",
+      "minScore": "Совпадение не ниже",
+      "minScoreAny": "Любое",
+      "skills": "Навыки",
+      "reset": "Сбросить",
+      "apply": "Показать"
+    },
+    "shown": "Показано {shown, number} из {total, number}",
+    "loadMore": "Показать ещё",
+    "empty": {
+      "all": {
+        "title": "Вакансий пока нет",
+        "description": "Создайте профиль поиска, и подходящие вакансии появятся здесь."
+      },
+      "saved": {
+        "title": "Нет сохранённых вакансий",
+        "description": "Нажмите на закладку на карточке, чтобы вернуться к вакансии позже."
+      },
+      "ignored": {
+        "title": "Нет скрытых вакансий",
+        "description": "Скрытые вакансии не показываются в общем списке, их можно вернуть отсюда."
+      },
+      "filtered": {
+        "title": "Ничего не нашлось",
+        "description": "Попробуйте изменить запрос или ослабить фильтры.",
+        "reset": "Сбросить поиск и фильтры"
+      }
+    },
+    "results": "Список вакансий",
+    "loadMoreError": "Не удалось загрузить следующие вакансии."
+  },
+  "vacancyDetails": {
+    "loading": "Загружаем вакансию…",
+    "notFoundTitle": "Вакансия не найдена",
+    "notFoundDescription": "Возможно, её сняли с публикации или ссылка устарела.",
+    "errorTitle": "Не удалось загрузить вакансию",
+    "notSpecified": "Не указано",
+    "nativeLevel": "родной",
+    "publishedAgo": "Опубликована {time}",
+    "merged": "Одна и та же вакансия найдена на {count, plural, one {# площадке} few {# площадках} many {# площадках} other {# площадках}}, показана один раз.",
+    "companySize": "Сотрудников: {size}",
+    "facts": {
+      "salary": "Зарплата",
+      "format": "Формат",
+      "employment": "Занятость",
+      "seniority": "Уровень",
+      "location": "Локация",
+      "published": "Опубликована",
+      "discovered": "Найдена"
+    },
+    "sections": {
+      "analysis": "AI-анализ",
+      "skills": "Навыки",
+      "description": "Описание",
+      "requirements": "Требования",
+      "responsibilities": "Обязанности",
+      "conditions": "Условия",
+      "languages": "Языки",
+      "sources": "Источники",
+      "company": "О компании"
+    },
+    "analysis": {
+      "overallLabel": "Общее совпадение {score}",
+      "skillsScore": "Навыки",
+      "experienceScore": "Опыт",
+      "salaryScore": "Зарплата",
+      "locationScore": "Локация и формат",
+      "languageScore": "Языки",
+      "matched": "Совпадающие навыки",
+      "missing": "Не хватает",
+      "strengths": "Сильные стороны",
+      "concerns": "На что обратить внимание",
+      "none": "Нет",
+      "pending": "Анализ ещё не готов",
+      "pendingDescription": "Агент оценит вакансию по вашему профилю в ближайшее время."
+    }
+  },
+  "overview": {
+    "title": "Обзор",
+    "welcome": "С возвращением, {name}!",
+    "subtitle": "Сводка по вашему поиску работы",
+    "subtitleActive": "Ваш AI-агент работает на вас.",
+    "agent": {
+      "label": "Агент",
+      "on": "активен",
+      "off": "выключен",
+      "mode": "Режим: {mode}. Открыть настройки автоотклика"
+    },
+    "stats": {
+      "found": "Найдено",
+      "relevant": "Релевантные",
+      "applied": "Отклики",
+      "interviews": "Собеседования",
+      "awaitingResponse": "Ждут ответа",
+      "offers": "Офферы",
+      "rejections": "Отказы",
+      "conversionRate": "Конверсия в собеседование",
+      "vsPrevious": "{days, plural, one {к предыдущему # дню} other {к предыдущим # дням}}",
+      "noBase": "Не с чем сравнить",
+      "noData": "Пока нет данных",
+      "errorTitle": "Не удалось загрузить статистику"
+    },
+    "activity": {
+      "title": "Активность",
+      "discovered": "Найдено",
+      "applied": "Отклики",
+      "periodLabel": "Период",
+      "period": {
+        "7d": "Последние 7 дней",
+        "30d": "Последние 30 дней",
+        "90d": "Последние 90 дней"
+      },
+      "summary": "График активности: найдено {discovered, plural, one {# вакансия} few {# вакансии} many {# вакансий} other {# вакансии}}, {applied, plural, one {# отклик} few {# отклика} many {# откликов} other {# отклика}}",
+      "emptyTitle": "Пока нет активности",
+      "emptyDescription": "Когда агент начнёт находить вакансии, здесь появится график."
+    },
+    "sources": {
+      "title": "Источники",
+      "emptyTitle": "Нет данных об источниках",
+      "emptyDescription": "Подключите площадки с вакансиями, и здесь появится их доля.",
+      "connect": "К интеграциям"
+    },
+    "recent": {
+      "title": "Последние вакансии",
+      "viewAll": "Все вакансии",
+      "emptyTitle": "Вакансий пока нет",
+      "emptyDescription": "Создайте профиль поиска, и новые вакансии появятся здесь."
+    },
+    "automation": {
+      "title": "Последние действия агента",
+      "viewAll": "Вся активность",
+      "applied": "Отклик на «{title}» в {company}",
+      "skipped": "Пропущена «{title}» в {company}",
+      "failed": "Не удалось откликнуться на «{title}» в {company}",
+      "kind": {
+        "applied": "Отклик",
+        "skipped": "Пропуск",
+        "failed": "Ошибка"
+      },
+      "match": "Совпадение {score}",
+      "emptyTitle": "Агент ещё ничего не делал",
+      "emptyDescription": "Включите автоотклик, и здесь появятся его действия."
+    }
+  },
+  "automation": {
+    "mode": {
+      "manual": "вручную",
+      "assisted": "с подтверждением",
+      "automatic": "автоматически"
+    },
+    "reason": {
+      "below_threshold": "Ниже порога",
+      "excluded_company": "Компания в исключениях",
+      "excluded_keyword": "Стоп-слово",
+      "daily_limit": "Дневной лимит",
+      "already_applied": "Уже есть отклик",
+      "source_error": "Ошибка источника",
+      "apply_not_supported": "Нет отклика через API"
+    }
   },
   "settings": {
     "title": "Настройки",
@@ -156,7 +414,8 @@
       "table": "Таблица",
       "overlays": "Всплывающие элементы",
       "feedback": "Загрузка, пусто, ошибка",
-      "avatars": "Аватары и логотипы"
+      "avatars": "Аватары и логотипы",
+      "charts": "Графики и оценки"
     },
     "sample": {
       "text": "Быстрый поиск работы с AI-агентом",

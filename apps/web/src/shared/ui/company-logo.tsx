@@ -3,6 +3,7 @@
 import { Avatar as AvatarPrimitive } from 'radix-ui';
 import { cn } from '@/shared/lib/cn';
 import { getInitials, hashToIndex } from '@/shared/lib/initials';
+import { isSafeImageSrc } from '@/shared/lib/safe-url';
 
 const SIZES = { sm: 'size-7 text-xs', md: 'size-9 text-base', lg: 'size-11 text-lg' } as const;
 // Tinted backgrounds with colored letters keep text contrast above 4.5:1 in every tone.
@@ -32,7 +33,9 @@ export function CompanyLogo({
         className,
       )}
     >
-      {src && <AvatarPrimitive.Image src={src} alt={name} className="size-full object-cover" />}
+      {src && isSafeImageSrc(src) && (
+        <AvatarPrimitive.Image src={src} alt={name} className="size-full object-cover" />
+      )}
       <AvatarPrimitive.Fallback
         role="img"
         aria-label={name}
