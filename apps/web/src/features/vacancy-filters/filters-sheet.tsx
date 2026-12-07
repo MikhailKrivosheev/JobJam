@@ -243,7 +243,8 @@ export function FiltersSheet({
         <SheetFooter className="justify-between">
           <Button
             variant="ghost"
-            disabled={countActiveFilters(draft) === 0}
+            // Not `disabled`: the pressed button would drop keyboard focus to <body>.
+            aria-disabled={countActiveFilters(draft) === 0}
             onClick={() => {
               setDraft(clearPanelFilters(draft));
               setSalaryText('');

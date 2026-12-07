@@ -127,9 +127,15 @@
       "generateLetter": "Generate cover letter",
       "apply": "Apply",
       "ignoredToast": "Vacancy hidden",
+      "ignoredSavedToast": "Vacancy hidden and removed from the applications board",
+      "savedToast": "Saved: the vacancy is on the applications board, in “Saved”",
+      "unsavedToast": "Removed from saved and from the applications board",
       "undo": "Undo",
       "saveTitle": "Save “{title}”",
-      "unsaveTitle": "Remove “{title}” from saved"
+      "unsaveTitle": "Remove “{title}” from saved",
+      "inProgressLabel": "In progress",
+      "inProgressTitle": "“{title}”: application in progress",
+      "inProgressReason": "The application is already in progress: “{status}”. Change its status on the applications board."
     },
     "openTitleOn": "Open “{title}” on {host}",
     "applicationStatus": {
@@ -510,6 +516,7 @@
     "ORIGIN_NOT_ALLOWED": "Request rejected for security reasons",
     "NOT_FOUND": "Not found",
     "CONFLICT": "Data conflict, please try again",
+    "UNDO_EXPIRED": "Only the latest status change can be undone",
     "EMAIL_TAKEN": "An account with this email already exists",
     "RATE_LIMITED": "Too many attempts. Please wait a minute",
     "SERVICE_UNAVAILABLE": "Service temporarily unavailable",

@@ -9,6 +9,7 @@ import {
   type ApplicationListQuery,
   applicationListSchema,
   type ApplicationNoteInput,
+  type ApplicationStatusRevert,
   type ApplicationStatusUpdate,
   applyApplicationStatusChange,
   applyVacancyUserStateUpdate,
@@ -22,17 +23,21 @@ import {
   type AutomationSettingsUpdate,
   type AutomationStatus,
   automationStatusSchema,
+  isApplicationInProgress,
   needsAuthorization,
   type OverviewPeriod,
   type OverviewStats,
   overviewStatsSchema,
+  revertApplicationStatusChange,
   SameStatusError,
+  savedFromApplication,
   type SearchProfile,
   type SearchProfileInput,
   searchProfileSchema,
   type SearchProfileUpdate,
   type SourceShare,
   sourceShareSchema,
+  StaleRevertError,
   type VacancyDetails,
   vacancyDetailsSchema,
   type VacancyListQuery,
@@ -42,7 +47,12 @@ import {
   type VacancyUserStateUpdate,
 } from '@jobjam/shared';
 import { ApiError } from '@/shared/api/api-error';
-import { buildApplicationFixtures, queryApplications, toApplicationListItem } from './applications';
+import {
+  buildApplicationFixtures,
+  newSavedApplication,
+  queryApplications,
+  toApplicationListItem,
+} from './applications';
 import {
   AUTOMATION_SETTINGS,
   automationStatus,
@@ -61,12 +71,12 @@ const loadedAt = Date.now();
 // In memory: changes survive client-side navigation and reset on reload (product decision Q2).
 const vacancyList = buildVacancyFixtures(loadedAt);
 const applications = new Map(buildApplicationFixtures(vacancyList, loadedAt).map((a) => [a.id, a]));
-const vacancies = new Map(
-  vacancyList.map((vacancy) => {
-    const application = [...applications.values()].find((a) => a.vacancy.id === vacancy.id);
-    return [vacancy.id, { ...vacancy, applicationStatus: application?.status ?? null }];
-  }),
-);
+// Stored without the application's part; `withApplication` adds it on every read.
+const vacancies = new Map(vacancyList.map((vacancy) => [vacancy.id, vacancy]));
+// Each status change's "before", for its undo (Phase 5: kept by the server).
+const beforeStatusChange = new Map<string, ApplicationDetails>();
+// The card before the latest save / unsave of a vacancy, so its undo brings back the very same card.
+const beforeSaveToggle = new Map<string, ApplicationDetails | null>();
 const automationLog = buildAutomationLog(vacancyList, loadedAt);
 let automationSettings: AutomationSettings = AUTOMATION_SETTINGS;
 const searchProfiles = new Map(buildSearchProfiles(loadedAt).map((p) => [p.id, p]));
@@ -107,6 +117,47 @@ function findVacancy(id: string): VacancyDetails {
   return vacancy;
 }
 
+function applicationOf(vacancyId: string): ApplicationDetails | null {
+  return [...applications.values()].find((a) => a.vacancy.id === vacancyId) ?? null;
+}
+
+/** One source of truth: "saved" and the badge come from the vacancy's application. */
+function withApplication(vacancy: VacancyDetails): VacancyDetails {
+  const status = applicationOf(vacancy.id)?.status ?? null;
+  return {
+    ...vacancy,
+    applicationStatus: status,
+    userState: { ...vacancy.userState, saved: savedFromApplication(status) },
+  };
+}
+
+/** Save adds the card to the board's "Saved" column, unsave takes it off while it is still there. */
+function setSaved(vacancy: VacancyDetails, saved: boolean) {
+  const current = applicationOf(vacancy.id);
+  const status = current?.status ?? null;
+  if (isApplicationInProgress(status) || savedFromApplication(status) === saved) return;
+  const previous = beforeSaveToggle.get(vacancy.id);
+  beforeSaveToggle.set(vacancy.id, current);
+  let next: ApplicationDetails | null;
+  if (previous !== undefined && savedFromApplication(previous?.status ?? null) === saved) {
+    next = previous;
+  } else if (!saved) {
+    next = null;
+  } else {
+    const at = new Date().toISOString();
+    next = current
+      ? applyApplicationStatusChange(current, { status: 'saved' }, { at, entryId: fixtureUuid() })
+      : newSavedApplication(vacancy, { at, id: fixtureUuid(), entryId: fixtureUuid() });
+  }
+  if (current) applications.delete(current.id);
+  if (next) applications.set(next.id, next);
+}
+
+/** A save toggle's undo is only meaningful right after it; any other change of the card ends it. */
+function forgetSaveToggle(application: ApplicationDetails) {
+  beforeSaveToggle.delete(application.vacancy.id);
+}
+
 function findApplication(id: string): ApplicationDetails {
   const application = applications.get(id);
   if (!application) throw new ApiError(404, 'NOT_FOUND');
@@ -123,7 +174,7 @@ export const fixtureVacancySource = {
   list(query: VacancyListQuery): Promise<VacancyPage> {
     return latency(() => {
       try {
-        const items = [...vacancies.values()].map(toListItem);
+        const items = [...vacancies.values()].map((v) => toListItem(withApplication(v)));
         return vacancyPageSchema.parse(queryVacancies(items, query));
       } catch (error) {
         return badCursor(error);
@@ -132,15 +183,16 @@ export const fixtureVacancySource = {
   },
 
   get(id: string): Promise<VacancyDetails> {
-    return latency(() => vacancyDetailsSchema.parse(findVacancy(id)));
+    return latency(() => vacancyDetailsSchema.parse(withApplication(findVacancy(id))));
   },
 
   updateUserState(id: string, update: VacancyUserStateUpdate): Promise<VacancyUserState> {
     return latency(() => {
-      const vacancy = findVacancy(id);
+      const vacancy = withApplication(findVacancy(id));
       const userState = applyVacancyUserStateUpdate(vacancy.userState, update);
+      if (userState.saved !== vacancy.userState.saved) setSaved(vacancy, userState.saved);
       vacancies.set(id, { ...vacancy, userState });
-      return userState;
+      return withApplication(findVacancy(id)).userState;
     });
   },
 };
@@ -197,9 +249,30 @@ export const fixtureApplicationSource = {
         }
         throw error;
       }
+      const entry = next.history.at(-1);
+      if (entry) beforeStatusChange.set(entry.id, findApplication(id));
       applications.set(id, next);
-      const vacancy = vacancies.get(next.vacancy.id);
-      if (vacancy) vacancies.set(vacancy.id, { ...vacancy, applicationStatus: next.status });
+      forgetSaveToggle(next);
+      return applicationDetailsSchema.parse(next);
+    });
+  },
+
+  revertStatus(id: string, revert: ApplicationStatusRevert): Promise<ApplicationDetails> {
+    return latency(() => {
+      const before = beforeStatusChange.get(revert.entryId);
+      let next: ApplicationDetails;
+      try {
+        if (!before) throw new StaleRevertError();
+        next = revertApplicationStatusChange(findApplication(id), before, revert);
+      } catch (error) {
+        if (error instanceof StaleRevertError) {
+          throw new ApiError(409, 'UNDO_EXPIRED', [], undefined, { cause: error });
+        }
+        throw error;
+      }
+      beforeStatusChange.delete(revert.entryId);
+      applications.set(id, next);
+      forgetSaveToggle(next);
       return applicationDetailsSchema.parse(next);
     });
   },
@@ -214,6 +287,7 @@ export const fixtureApplicationSource = {
         notes: [{ id: fixtureUuid(), text: input.text, at }, ...application.notes],
       };
       applications.set(id, next);
+      forgetSaveToggle(next);
       return applicationDetailsSchema.parse(next);
     });
   },

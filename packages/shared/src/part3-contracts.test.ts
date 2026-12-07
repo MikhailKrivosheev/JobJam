@@ -5,7 +5,9 @@ import {
   applicationNoteInputSchema,
   applicationStatusUpdateSchema,
   applyApplicationStatusChange,
+  revertApplicationStatusChange,
   SameStatusError,
+  StaleRevertError,
 } from './application.js';
 import {
   type AutomationSettings,
@@ -172,6 +174,43 @@ const settings: AutomationSettings = {
   applicationLanguage: 'auto',
   coverLetter: { tone: 'concise', customInstructions: '' },
 };
+
+describe('revertApplicationStatusChange', () => {
+  const at = '2026-12-02T09:00:00.000Z';
+  const applied = applyApplicationStatusChange(
+    application,
+    { status: 'applied' },
+    { at, entryId: id(10) },
+  );
+
+  it('undoes a mistaken "applied" without leaving a send date or sender', () => {
+    expect(applied).toMatchObject({ appliedAt: at, mode: 'manual', submissionState: 'submitted' });
+    const undone = revertApplicationStatusChange(applied, application, { entryId: id(10) });
+    expect(undone).toEqual(application);
+  });
+
+  it('keeps notes written after the change', () => {
+    const note = { id: id(11), text: 'Called HR', at: '2026-12-02T10:00:00.000Z' };
+    const withNote = { ...applied, notes: [note], lastActivityAt: note.at };
+    const undone = revertApplicationStatusChange(withNote, application, { entryId: id(10) });
+    expect(undone).toMatchObject({ status: 'saved', appliedAt: null, notes: [note] });
+    expect(undone.lastActivityAt).toBe(note.at);
+  });
+
+  it('refuses anything but the latest change', () => {
+    const rejected = applyApplicationStatusChange(
+      applied,
+      { status: 'rejected' },
+      { at: '2026-12-03T09:00:00.000Z', entryId: id(12) },
+    );
+    expect(() => revertApplicationStatusChange(rejected, application, { entryId: id(10) })).toThrow(
+      StaleRevertError,
+    );
+    expect(() => revertApplicationStatusChange(rejected, applied, { entryId: id(10) })).toThrow(
+      StaleRevertError,
+    );
+  });
+});
 
 describe('automation contracts', () => {
   it('parses settings and bounds the daily limit and score', () => {

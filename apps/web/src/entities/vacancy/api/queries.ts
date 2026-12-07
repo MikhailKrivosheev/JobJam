@@ -82,7 +82,12 @@ export function useVacancyAction(id: string, { onFailed }: { onFailed?: () => vo
       toast.error(apiError(error));
       onFailed?.();
     },
-    // Tab counts and list membership come from the source of truth.
-    onSettled: () => client.invalidateQueries({ queryKey: queryKeys.vacancies.all }),
+    // Tab counts and list membership come from the source of truth;
+    // saving adds or removes a card on the applications board.
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.vacancies.all }),
+        client.invalidateQueries({ queryKey: queryKeys.applications.all }),
+      ]),
   });
 }

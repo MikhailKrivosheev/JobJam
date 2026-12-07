@@ -8,7 +8,10 @@ import {
 import { Ellipsis, PanelRightOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { useChangeApplicationStatus } from '@/entities/application/api/queries';
+import {
+  useChangeApplicationStatus,
+  useRevertApplicationStatus,
+} from '@/entities/application/api/queries';
 import { STATUS_TONE } from '@/entities/application/model/status';
 import {
   DropdownMenu,
@@ -38,6 +41,7 @@ export function ApplicationStatusMenu({
   const t = useTranslations('applications.board');
   const tStatus = useTranslations('application.status');
   const change = useChangeApplicationStatus(application.id);
+  const revert = useRevertApplicationStatus(application.id);
   const moved = useRef(false);
   const title = application.vacancy.title;
 
@@ -70,13 +74,19 @@ export function ApplicationStatusMenu({
             const previous = application.status;
             moved.current = true;
             onMoved?.();
-            change.mutate({ status: status.data });
-            // Undo is just another manual move, written to the history like any other.
+            // A failed move is already rolled back and reported; its undo then has nothing to do.
+            const entryId = change
+              .mutateAsync({ status: status.data })
+              .then((details) => details.history.at(-1)?.id ?? null)
+              .catch(() => null);
+            // Undo reverts this very move (status, send date, sender, history), not a new move back.
             toast(t('moved', { title, status: tStatus(status.data) }), {
               action: {
                 label: t('undo'),
                 onClick: () => {
-                  change.mutate({ status: previous });
+                  void entryId.then((id) => {
+                    if (id) revert.mutate({ entryId: id, restores: previous });
+                  });
                 },
               },
             });

@@ -26,12 +26,12 @@ export function LanguageCard() {
           {(control) => (
             <Select
               value={locale}
-              disabled={pending}
               onValueChange={(value) => {
                 const next = parseLocale(value);
-                if (next) switchLocale(next);
+                if (next && !pending) switchLocale(next);
               }}
             >
+              {/* Not `disabled` while switching: focus returns to the trigger and must stay there. */}
               <SelectTrigger {...control} aria-busy={pending || undefined}>
                 <SelectValue />
               </SelectTrigger>

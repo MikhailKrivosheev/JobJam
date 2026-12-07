@@ -10,6 +10,7 @@ export const ErrorCode = {
   OriginNotAllowed: 'ORIGIN_NOT_ALLOWED',
   NotFound: 'NOT_FOUND',
   Conflict: 'CONFLICT',
+  UndoExpired: 'UNDO_EXPIRED',
   EmailTaken: 'EMAIL_TAKEN',
   RateLimited: 'RATE_LIMITED',
   ServiceUnavailable: 'SERVICE_UNAVAILABLE',

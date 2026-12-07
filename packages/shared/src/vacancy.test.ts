@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { overviewStatsSchema } from './overview.js';
 import {
   applyVacancyUserStateUpdate,
+  isApplicationInProgress,
   salarySchema,
+  savedFromApplication,
   vacancyCompanySchema,
   vacancyRecommendationSchema,
   vacancySourceRefSchema,
@@ -103,6 +105,18 @@ describe('vacancy user state', () => {
       ...none,
       saved: true,
     });
+  });
+
+  it('takes "saved" from the application: only the board\'s "Saved" column counts', () => {
+    expect(savedFromApplication('saved')).toBe(true);
+    expect(savedFromApplication(null)).toBe(false);
+    expect(savedFromApplication('discovered')).toBe(false);
+    expect(savedFromApplication('applied')).toBe(false);
+    expect(isApplicationInProgress('applied')).toBe(true);
+    expect(isApplicationInProgress('withdrawn')).toBe(true);
+    expect(isApplicationInProgress('saved')).toBe(false);
+    expect(isApplicationInProgress('discovered')).toBe(false);
+    expect(isApplicationInProgress(null)).toBe(false);
   });
 });
 

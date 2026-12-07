@@ -134,7 +134,7 @@ interface JobSourceAdapter {
   `@unique`, so concurrent normalize jobs upsert instead of creating twins; the fuzzy step is
   best-effort and merges afterwards.
 - Vacancies are global (shared between users); user-specific state lives in `VacancyMatch`,
-  `SavedVacancy`, `IgnoredVacancy`, `Application`.
+  `IgnoredVacancy`, `Application` ("saved" is an application, see §9; `SavedVacancy` is legacy).
 
 ## 7. AI engine
 
@@ -201,6 +201,19 @@ All timestamps are `timestamptz` (stored in UTC, safe for per-user time-zone ari
   (`draft, queued, submitted, failed`); it is not a board column. `Application.mode` says who sent
   it; a status set by hand to "applied" records the user, never the agent. Shared ↔ Prisma enum
   parity and seeded `JobSource.key` ⊂ `SOURCE_KEYS` are covered by tests.
+  `Application.mode` is nullable without a default: null until the application is sent.
+- **"Saved" is an application in status `saved`** (decision 2026-12-08, review T2). Saving a
+  vacancy creates its application in `saved` (or moves one from `discovered`); unsaving removes it
+  only while it is still in `saved`. Past `saved` the application is "in progress": save / unsave do
+  not touch it and the vacancy is not in the "Saved" tab, so that tab and the board's "Saved" column
+  always list the same vacancies. `VacancyUserState.saved` stays in the API as a derived field
+  (`savedFromApplication`). The `SavedVacancy` table is redundant and is dropped together with the
+  first real save API (Phase 3, or Phase 5 if saving ships with the applications API); until then
+  nothing writes to it.
+- **Undo of a status change** reverts that exact change (`revertApplicationStatusChange`): every
+  field comes back from before it (status, `appliedAt`, `mode`, `submissionState`, next step) and
+  its history entry is removed; only the latest change can be undone. The API keeps what it needs
+  to restore (Phase 5).
 - **Soft delete vs. unique constraints**: unique constraints cover soft-deleted rows too.
   `Application(userId, vacancyId)` — re-applying restores the existing row (clears `deletedAt`)
   instead of inserting. `User.email` — deleting an account anonymizes the email

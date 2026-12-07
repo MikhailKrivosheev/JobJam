@@ -9,7 +9,9 @@ system, app shell, Settings on the real API) is implemented and checked in the b
 API (2026-12-07). Phase 2 Part 2 (shared contracts, dev fixtures, Overview, Vacancies, vacancy
 details) is implemented and checked in the browser (2026-12-08). Part 3 (Applications, Auto Apply,
 Search Profiles, Integrations) is implemented and checked in the browser (2026-12-08), so every
-Phase 2 page exists; all of them except Settings run on dev fixtures until Phases 3–6.
+Phase 2 page exists; all of them except Settings run on dev fixtures until Phases 3–6. The final
+Phase 2 fix round (2026-12-08) made "saved" one thing with the board's "Saved" column (review T2)
+and closed review notes П1–П3 and the remaining focus losses.
 
 ## Completed work (Phase 1)
 
@@ -246,8 +248,8 @@ Decisions:
   The dev DB had no application rows; `prisma migrate dev` refuses to run in a non-interactive shell,
   so the SQL was generated with `prisma migrate diff --from-config-datasource --to-schema` and applied
   with `prisma migrate deploy`.
-- "Saved" on a vacancy (`SavedVacancy`) and the "Saved" board column are still two separate things;
-  which one wins is a product decision (review T2), not made yet.
+- "Saved" on a vacancy and the "Saved" board column are one thing (user decision T2, see the fix
+  round below and ARCHITECTURE §9).
 - A manual status change may move a card to any other status (the user corrects their own CRM), never
   to the same one; it writes a `manual` history entry, keeps the first `appliedAt`, and suggests the
   next step by status (`applyApplicationStatusChange`, shared so the API can reuse it). Marking an
@@ -320,10 +322,41 @@ inner spacing); Auto Apply columns 493 / 579 px (≈ 501 / 588), master switch c
 
 Known issues (Part 3):
 
-- "Saved" vacancy vs. "Saved" board column: product decision pending (review T2).
 - The fixture "today" count of Auto Apply depends on the local time of day (log items are a few hours
   old), so it may read "0 of 10" right after midnight.
 - Fixture texts (notes, cover letters) are in the vacancy's language, not the interface language.
+
+## Phase 2 fix round — one "Saved", undo, focus (2026-12-08)
+
+- **"Saved" = the application in status `saved`** (user decision T2). In the dev fixtures one
+  in-memory source serves both pages: `userState.saved` and the vacancy's badge are derived from its
+  application on every read. Saving a vacancy adds a card to "Saved" (or moves a "Discovered" card
+  there); unsaving removes it while it is still in "Saved". A vacancy whose application went further
+  is "in progress": its bookmark is `aria-disabled` with the reason ("The application is already in
+  progress: «Applied». Change its status on the applications board."), and it is not in the "Saved"
+  tab, so the tab count always equals the column count (2 = 2 in the fixtures; vacancy 5 lost its
+  separate `saved` mark, rows no longer carry `saved` at all). Save and unsave show a toast with
+  "Undo"; undo brings back the very same card (history and notes included). Both pages share the
+  TanStack Query cache: a vacancy mark invalidates `['applications']`, a status change
+  `['vacancies']`. The "Saved" badge is no longer shown on vacancy cards (the bookmark says it).
+- `SavedVacancy` is not dropped yet (destructive); it goes with the first real save API, see
+  IMPLEMENTATION_PLAN Phase 3 / 5. `VacancyUserState.saved` stays as a derived field.
+- **Undo on the board (П1)** reverts the move instead of making another one: the fixture keeps the
+  card from before each change and `revertApplicationStatusChange` (shared) restores it — status,
+  `appliedAt`, `mode`, `submissionState`, next step, history; notes written since stay. Only the
+  latest change can be undone (otherwise 409 CONFLICT). "Saved" → "Applied" → "Undo" shows
+  "No application yet" again (checked in the browser).
+- **П2:** the "‹ N" hidden-columns counter is also recomputed by a `ResizeObserver` on the board.
+- **П3:** migration `20261207223914_application_mode_nullable` — `Application.mode` is nullable
+  without a default (`DROP NOT NULL`, `DROP DEFAULT`), matching the contract; nothing wrote to it.
+  Generated with `prisma migrate diff`, applied with `prisma migrate deploy`.
+- **Focus:** "Reset" in the filters sheet, the RU/EN buttons on the sign-in pages and the language
+  select in Settings no longer become natively `disabled` while busy (`aria-disabled` / a guard), so
+  focus stays on them (checked with `document.activeElement` in the browser).
+
+Tests: `packages/shared` 32 (adds revert and "saved" derivation), `apps/web` 27 files / 101 (adds
+the fixture source: saved tab = "Saved" column, save / unsave / undo, in-progress untouched,
+undo of a mistaken "applied", double undo → conflict).
 
 ## Tests performed (2026-11-23)
 
@@ -444,7 +477,7 @@ Manual:
 ## Next tasks
 
 1. Phase 3 — vacancy engine (HeadHunter adapter, search profiles API, vacancy feed API).
-2. Decide what "Saved" means: a vacancy mark or the first board column (review T2).
+2. Drop `SavedVacancy` together with the first real save API (Phase 3 or 5).
 3. Sync the locale cookie from `User.locale` after login.
 
 ## Prioritized TODO

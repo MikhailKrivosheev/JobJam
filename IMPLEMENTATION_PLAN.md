@@ -50,7 +50,8 @@ Search Profiles, Integrations, Settings — on dev fixtures clearly separated fr
 
 Source adapter contract, mock adapter, HeadHunter adapter (official API, read-only search first),
 normalization, search profiles CRUD + scheduling, dedup, vacancy feed API with filters /
-sorting / cursor pagination, save / ignore / interesting.
+sorting / cursor pagination, save / ignore / interesting. Save = an application in status `saved`
+(ARCHITECTURE §9); drop the `SavedVacancy` table in the same change that ships the save API.
 
 ## Phase 4 — AI ⬜
 
@@ -61,7 +62,8 @@ cover letter generation with tone presets, cost tracking.
 ## Phase 5 — Applications CRM ⬜
 
 Applications API, Kanban + table, status history (manual vs verified), notes, submitted letter
-snapshot.
+snapshot. Undo of a status change as a server-side revert of the latest change (ARCHITECTURE §9).
+If the save API was not shipped in Phase 3, it ships here and drops `SavedVacancy`.
 
 ## Phase 6 — Auto Apply ⬜
 

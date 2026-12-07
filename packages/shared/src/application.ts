@@ -119,6 +119,10 @@ export const applicationStatusUpdateSchema = z
   .strict();
 export type ApplicationStatusUpdate = z.infer<typeof applicationStatusUpdateSchema>;
 
+/** Undo of the latest status change, named by its history entry. */
+export const applicationStatusRevertSchema = z.object({ entryId: z.uuid() }).strict();
+export type ApplicationStatusRevert = z.infer<typeof applicationStatusRevertSchema>;
+
 export const applicationNoteInputSchema = z
   .object({
     text: z
@@ -152,6 +156,13 @@ const NEXT_ACTION_BY_STATUS: Record<ApplicationStatus, NextActionType | null> = 
   rejected: null,
   withdrawn: null,
 };
+
+export class StaleRevertError extends Error {
+  constructor() {
+    super('Only the latest status change can be undone');
+    this.name = 'StaleRevertError';
+  }
+}
 
 export class SameStatusError extends Error {
   constructor() {
@@ -193,5 +204,30 @@ export function applyApplicationStatusChange(
     // A date set for the old step (an interview slot) does not carry over to the new one.
     nextAction: nextType ? { type: nextType, dueAt: null } : null,
     history: [...application.history, entry],
+  };
+}
+
+/**
+ * Undo of the latest status change: every field comes back from `before` (the server keeps it), so a
+ * mistaken "applied" leaves no send date or sender behind. Notes written since then stay.
+ */
+export function revertApplicationStatusChange(
+  current: ApplicationDetails,
+  before: ApplicationDetails,
+  { entryId }: ApplicationStatusRevert,
+): ApplicationDetails {
+  if (
+    current.history.at(-1)?.id !== entryId ||
+    before.id !== current.id ||
+    before.history.length !== current.history.length - 1
+  ) {
+    throw new StaleRevertError();
+  }
+  const latestNote = current.notes[0]?.at;
+  return {
+    ...before,
+    notes: current.notes,
+    lastActivityAt:
+      latestNote && latestNote > before.lastActivityAt ? latestNote : before.lastActivityAt,
   };
 }

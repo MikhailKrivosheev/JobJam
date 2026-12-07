@@ -25,7 +25,8 @@ export interface VacancyRow {
   hoursAgo: number;
   score: number | null;
   englishLevel?: 'B1' | 'B2' | 'C1';
-  state?: Partial<VacancyUserState>;
+  /** `saved` is not a row mark: it comes from the application fixtures. */
+  state?: Partial<Omit<VacancyUserState, 'saved'>>;
 }
 
 /** Skills of the fixture user, used to derive matched / missing skills. */
@@ -85,7 +86,6 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     sources: ['hh', 'habr'],
     hoursAgo: 3,
     score: 90,
-    state: { saved: true },
   },
   {
     title: 'Full Stack Engineer (TypeScript)',
@@ -149,7 +149,6 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     hoursAgo: 6,
     score: 84,
     englishLevel: 'B2',
-    state: { saved: true },
   },
   {
     title: 'React Developer',
@@ -276,7 +275,7 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     sources: ['habr'],
     hoursAgo: 18,
     score: 82,
-    state: { saved: true, interesting: true },
+    state: { interesting: true },
   },
   {
     title: 'Ведущий frontend-разработчик',

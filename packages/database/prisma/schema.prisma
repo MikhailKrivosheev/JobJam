@@ -561,7 +561,8 @@ model Application {
   status              ApplicationStatus @default(discovered)
   // Null until the application is being sent (by the user or the agent).
   submissionState     SubmissionState?
-  mode                AutomationMode    @default(manual)
+  // Who sent it; null until the application is sent.
+  mode                AutomationMode?
   // Id of the application on the source platform, when submitted via its API.
   externalId          String?
   // Exact letter text that was submitted (the CoverLetter row may be edited later).

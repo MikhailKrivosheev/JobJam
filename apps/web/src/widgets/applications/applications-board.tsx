@@ -99,6 +99,19 @@ export function ApplicationsBoard({
     setHiddenLeft(countHiddenLeft(element));
   }, []);
 
+  // A wider window brings hidden columns into view without a scroll event.
+  useEffect(() => {
+    const element = region.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      setHiddenLeft(countHiddenLeft(element));
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
   const showEarlier = () => {
     const element = region.current;
     if (!element) return;

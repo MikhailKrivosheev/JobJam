@@ -37,7 +37,17 @@ export function useVacancyMarks(
 
   return {
     toggleSaved() {
-      run({ saved: !state.saved });
+      const saved = !state.saved;
+      run({ saved });
+      // Saving also changes the applications board: both directions say so and can be undone.
+      toast(saved ? t('savedToast') : t('unsavedToast'), {
+        action: {
+          label: t('undo'),
+          onClick: () => {
+            action.mutate({ saved: !saved });
+          },
+        },
+      });
     },
     toggleInteresting() {
       run({ interesting: !state.interesting });
@@ -49,7 +59,7 @@ export function useVacancyMarks(
       }
       run({ ignored: true });
       // Shown right away: the card leaves the list optimistically and unmounts before success.
-      toast(t('ignoredToast'), {
+      toast(state.saved ? t('ignoredSavedToast') : t('ignoredToast'), {
         action: {
           label: t('undo'),
           onClick: () => {

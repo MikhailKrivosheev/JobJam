@@ -2,8 +2,6 @@
 
 import type { VacancyDetails, VacancyMatch } from '@jobjam/shared';
 import {
-  Bookmark,
-  BookmarkCheck,
   Check,
   ExternalLink,
   Eye,
@@ -22,6 +20,7 @@ import { RECOMMENDATION_TONE, scoreTone } from '@/entities/vacancy/model/score';
 import { useSalaryText } from '@/entities/vacancy/ui/salary-text';
 import { safeSourceLink, useSourceName } from '@/entities/vacancy/ui/source-label';
 import { SkillChips, useVacancyPlace } from '@/entities/vacancy/ui/vacancy-card';
+import { SaveButton } from '@/features/vacancy-actions/save-toggle';
 import { useVacancyMarks } from '@/features/vacancy-actions/use-vacancy-marks';
 import { ApiError } from '@/shared/api/api-error';
 import { relativeTimeShort } from '@/shared/lib/relative-time';
@@ -198,7 +197,7 @@ function DetailsContent({ vacancy }: { vacancy: VacancyDetails }) {
   const place = useVacancyPlace()(vacancy);
   const marks = useVacancyMarks(vacancy);
   const languageName = new Intl.DisplayNames([locale], { type: 'language' });
-  const { saved, ignored, interesting } = vacancy.userState;
+  const { ignored, interesting } = vacancy.userState;
   const badgeStatus = applicationBadgeStatus(vacancy.applicationStatus);
   const sourceLinks = vacancy.sources.map((source) => ({ source, link: safeSourceLink(source) }));
   const primaryLink = sourceLinks.find((entry) => entry.link !== null)?.link;
@@ -229,21 +228,7 @@ function DetailsContent({ vacancy }: { vacancy: VacancyDetails }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant={saved ? 'secondary' : 'outline'}
-            size="sm"
-            aria-pressed={saved}
-            onClick={() => {
-              marks.toggleSaved();
-            }}
-          >
-            {saved ? (
-              <BookmarkCheck aria-hidden className="text-primary-text" />
-            ) : (
-              <Bookmark aria-hidden />
-            )}
-            {saved ? tActions('savedLabel') : tActions('save')}
-          </Button>
+          <SaveButton vacancy={vacancy} />
           <Button
             variant={interesting ? 'secondary' : 'outline'}
             size="sm"

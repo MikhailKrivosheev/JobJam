@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  type ApplicationStatus,
   applicationStatusSchema,
   employmentTypeSchema,
   seniorityLevelSchema,
@@ -54,11 +55,22 @@ export const vacancyMatchSummarySchema = z.object({
 export type VacancyMatchSummary = z.infer<typeof vacancyMatchSummarySchema>;
 
 export const vacancyUserStateSchema = z.object({
+  /** Not stored: derived from the application (`savedFromApplication`). */
   saved: z.boolean(),
   ignored: z.boolean(),
   interesting: z.boolean(),
 });
 export type VacancyUserState = z.infer<typeof vacancyUserStateSchema>;
+
+/** "Saved" is the application in status `saved`, the same card as the board's "Saved" column. */
+export function savedFromApplication(status: ApplicationStatus | null): boolean {
+  return status === 'saved';
+}
+
+/** Past `saved` the application is in progress: saving and unsaving the vacancy no longer touch it. */
+export function isApplicationInProgress(status: ApplicationStatus | null): boolean {
+  return status !== null && status !== 'discovered' && status !== 'saved';
+}
 
 export const vacancyListItemSchema = z.object({
   id: z.uuid(),

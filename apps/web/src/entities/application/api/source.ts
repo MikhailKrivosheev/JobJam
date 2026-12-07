@@ -3,6 +3,7 @@ import type {
   ApplicationList,
   ApplicationListQuery,
   ApplicationNoteInput,
+  ApplicationStatusRevert,
   ApplicationStatusUpdate,
 } from '@jobjam/shared';
 import { ApiError } from '@/shared/api/api-error';
@@ -11,6 +12,7 @@ export interface ApplicationDataSource {
   list(query: ApplicationListQuery): Promise<ApplicationList>;
   get(id: string): Promise<ApplicationDetails>;
   changeStatus(id: string, update: ApplicationStatusUpdate): Promise<ApplicationDetails>;
+  revertStatus(id: string, revert: ApplicationStatusRevert): Promise<ApplicationDetails>;
   addNote(id: string, input: ApplicationNoteInput): Promise<ApplicationDetails>;
 }
 
@@ -19,6 +21,7 @@ const emptySource: ApplicationDataSource = {
   list: () => Promise.resolve({ items: [] }),
   get: () => Promise.reject(new ApiError(404, 'NOT_FOUND')),
   changeStatus: () => Promise.reject(new ApiError(404, 'NOT_FOUND')),
+  revertStatus: () => Promise.reject(new ApiError(404, 'NOT_FOUND')),
   addNote: () => Promise.reject(new ApiError(404, 'NOT_FOUND')),
 };
 

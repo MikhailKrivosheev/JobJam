@@ -24,12 +24,13 @@ export function LocaleSwitcher() {
           lang={locale}
           title={t(locale)}
           aria-pressed={locale === current}
-          disabled={pending}
+          // Not `disabled`: the pressed button would drop keyboard focus to <body>.
+          aria-disabled={pending || undefined}
           onClick={() => {
-            switchLocale(locale);
+            if (!pending) switchLocale(locale);
           }}
           className={cn(
-            'focus-ring rounded-item px-2.5 py-1 text-xs font-medium uppercase transition-colors disabled:opacity-60',
+            'focus-ring rounded-item px-2.5 py-1 text-xs font-medium uppercase transition-colors aria-disabled:opacity-60',
             locale === current
               ? 'bg-surface-hover text-foreground'
               : 'text-muted hover:text-foreground',

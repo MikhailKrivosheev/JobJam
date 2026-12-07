@@ -89,12 +89,12 @@ function buildListItem(row: VacancyRow, index: number, now: number): VacancyList
       row.score === null
         ? null
         : { overallScore: row.score, recommendation: recommendationFor(row.score) },
+    // `saved` and the pipeline status are set from the application fixtures, which own them.
     userState: {
-      saved: row.state?.saved ?? false,
+      saved: false,
       ignored: row.state?.ignored ?? false,
       interesting: row.state?.interesting ?? false,
     },
-    // Set from the application fixtures, which own the pipeline status.
     applicationStatus: null,
   };
 }

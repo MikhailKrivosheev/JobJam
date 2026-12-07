@@ -6,6 +6,7 @@ import {
   type ApplicationListQuery,
   type ApplicationNextAction,
   type ApplicationStatus,
+  type ApplicationVacancyRef,
   type AutomationMode,
   type CoverLetterOrigin,
   type StatusChangeSource,
@@ -162,6 +163,21 @@ function coverLetter(
   return { text, language: lang, origin, createdAt: new Date(appliedAt - HOUR).toISOString() };
 }
 
+function vacancyRef(vacancy: VacancyDetails): ApplicationVacancyRef {
+  const source = vacancy.sources[0];
+  if (!source) throw new Error(`Vacancy ${vacancy.id} has no source`);
+  return {
+    id: vacancy.id,
+    title: vacancy.title,
+    company: { name: vacancy.company.name, logoUrl: vacancy.company.logoUrl },
+    salary: vacancy.salary,
+    location: vacancy.location,
+    workFormat: vacancy.workFormat,
+    source: source.key,
+    url: source.url,
+  };
+}
+
 function buildOne(
   template: ApplicationTemplate,
   index: number,
@@ -182,8 +198,6 @@ function buildOne(
   }));
   const appliedIndex = steps.indexOf('applied');
   const appliedAt = appliedIndex >= 0 ? stepTime(appliedIndex) : null;
-  const source = vacancy.sources[0];
-  if (!source) throw new Error(`Vacancy ${vacancy.id} has no source`);
   const lang = /[а-яё]/i.test(vacancy.title) ? 'ru' : 'en';
   const last = history.at(-1);
   const origin = letterOrigin(template.mode, index);
@@ -194,16 +208,7 @@ function buildOne(
   }));
   return {
     id: fixtureId('01938a40', index),
-    vacancy: {
-      id: vacancy.id,
-      title: vacancy.title,
-      company: { name: vacancy.company.name, logoUrl: vacancy.company.logoUrl },
-      salary: vacancy.salary,
-      location: vacancy.location,
-      workFormat: vacancy.workFormat,
-      source: source.key,
-      url: source.url,
-    },
+    vacancy: vacancyRef(vacancy),
     status: template.status,
     statusSource: last?.source ?? 'manual',
     statusChangedAt: new Date(changedAt).toISOString(),
@@ -218,6 +223,29 @@ function buildOne(
     notes: notes.toReversed(),
     coverLetter:
       appliedAt !== null && origin ? coverLetter(vacancy, appliedAt, lang, origin) : null,
+  };
+}
+
+/** "Save" on a vacancy that has no application yet: a new card in the board's "Saved" column. */
+export function newSavedApplication(
+  vacancy: VacancyDetails,
+  { at, id, entryId }: { at: string; id: string; entryId: string },
+): ApplicationDetails {
+  return {
+    id,
+    vacancy: vacancyRef(vacancy),
+    status: 'saved',
+    statusSource: 'manual',
+    statusChangedAt: at,
+    appliedAt: null,
+    matchScore: vacancy.match?.overallScore ?? null,
+    lastActivityAt: at,
+    nextAction: { type: 'apply', dueAt: null },
+    mode: null,
+    submissionState: null,
+    history: [{ id: entryId, from: null, status: 'saved', source: 'manual', at, note: null }],
+    notes: [],
+    coverLetter: null,
   };
 }
 
