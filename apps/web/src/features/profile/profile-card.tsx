@@ -231,14 +231,14 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <div className="flex gap-2">
           <Button
             variant="ghost"
-            disabled={!isDirty || save.isPending}
+            aria-disabled={!isDirty || save.isPending}
             onClick={() => {
               form.reset();
             }}
           >
             {t('reset')}
           </Button>
-          <Button type="submit" disabled={!isDirty} loading={save.isPending}>
+          <Button type="submit" aria-disabled={!isDirty} loading={save.isPending}>
             {tCommon('save')}
           </Button>
         </div>

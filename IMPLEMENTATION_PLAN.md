@@ -27,7 +27,7 @@ Empty repository. Decisions recorded in `ARCHITECTURE.md`.
 Done 2026-11-23: all items above implemented and tested (details, deviations and known issues in
 `DEVELOPMENT.md`).
 
-## Phase 2 — Design system and frontend shell 🟡
+## Phase 2 — Design system and frontend shell ✅
 
 Tokens, typography, shadcn/ui primitives restyled (Button, Input, Select, Dialog, Table, Badge,
 Card, Tabs, Switch, Slider, Tooltip, Skeleton), Sidebar + layout, chart components, empty /
@@ -40,7 +40,11 @@ Search Profiles, Integrations, Settings — on dev fixtures clearly separated fr
 - Part 2 ✅ (2026-12-08): shared vacancy / overview contracts, dev fixtures behind a data-source
   seam (absent from production builds), Overview, Vacancies, vacancy details sheet; checked in the
   browser at 375 / 768 / 1024 / 1440, ru and en.
-- Part 3 ⬜: Applications, Auto Apply, Search Profiles, Integrations.
+- Part 3 ✅ (2026-12-08): Applications (board with all 10 statuses, table, details with history and
+  notes), Auto Apply (mode, rules, sources, activity log), Search Profiles (CRUD, pause / resume),
+  Integrations (planned capabilities only); checked in the browser at 1440 / 375, ru and en. Data is
+  dev fixtures except Settings; production builds show empty states. Application statuses are one
+  list in shared and Prisma (migration `application_pipeline_statuses`).
 
 ## Phase 3 — Vacancy engine ⬜
 
@@ -85,6 +89,6 @@ until explicitly requested; the `Subscription` table stays unused.
 
 ## Prioritized TODO
 
-1. Phase 2 Parts 2–3 (next).
+1. Phase 3 — vacancy engine (next).
 2. Email verification and password reset.
 3. Redis-backed rate limiting; expired session cleanup.

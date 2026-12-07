@@ -2,34 +2,10 @@
 import { hash } from '@node-rs/argon2';
 import { ARGON2ID_PARAMS } from '@jobjam/shared';
 import { createPrismaClient } from '../src/index.js';
+import { JOB_SOURCES } from './job-sources.js';
 import { assertDevSeedAllowed } from './seed-guard.js';
 
 const DEV_USER_EMAIL = 'demo@jobjam.local';
-
-const JOB_SOURCES = [
-  {
-    key: 'mock',
-    name: 'Mock source (development)',
-    capabilities: {
-      search: true,
-      getJob: true,
-      apply: 'api',
-      statusSync: true,
-      requiresUserAuth: false,
-    },
-  },
-  {
-    key: 'hh',
-    name: 'HeadHunter',
-    capabilities: {
-      search: true,
-      getJob: true,
-      apply: 'api',
-      statusSync: true,
-      requiresUserAuth: true,
-    },
-  },
-] as const;
 
 function requireEnv(name: string): string {
   const value = process.env[name];

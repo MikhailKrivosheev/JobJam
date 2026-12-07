@@ -7,3 +7,7 @@ export * from './health.js';
 export * from './pagination.js';
 export * from './vacancy.js';
 export * from './overview.js';
+export * from './application.js';
+export * from './automation.js';
+export * from './search-profile.js';
+export * from './integration.js';

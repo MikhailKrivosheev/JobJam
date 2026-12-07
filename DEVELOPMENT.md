@@ -8,7 +8,8 @@ Phase 1 (Foundation) is implemented and verified locally (2026-11-23). Phase 2 P
 system, app shell, Settings on the real API) is implemented and checked in the browser against the
 API (2026-12-07). Phase 2 Part 2 (shared contracts, dev fixtures, Overview, Vacancies, vacancy
 details) is implemented and checked in the browser (2026-12-08). Part 3 (Applications, Auto Apply,
-Search Profiles, Integrations) is next.
+Search Profiles, Integrations) is implemented and checked in the browser (2026-12-08), so every
+Phase 2 page exists; all of them except Settings run on dev fixtures until Phases 3–6.
 
 ## Completed work (Phase 1)
 
@@ -217,6 +218,113 @@ Known issues (Part 2):
   server-rendered component; it disappears after restarting `next dev` (checked: no issues on a
   clean start).
 
+## Phase 2 Part 3 — Applications, Auto Apply, Search Profiles, Integrations (2026-12-08)
+
+| Area            | What exists                                                                                                                                                                                                                                                                          | Status |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Contracts       | `@jobjam/shared`: `application.ts` (list item, details with history / notes / submitted letter, list query, status change + note input, `applyApplicationStatusChange`), `automation.ts` (settings, rules, update, log page, status), `search-profile.ts`, `integration.ts`          | ✅     |
+| Applications    | `/applications`: Board (all 10 statuses of master prompt §4.8, horizontal scroll inside the board), Table (sortable, `aria-sort`), search, source filter, view / sort / open card in the URL; details sheet `?application=<id>` with status change, history, notes, submitted letter | ✅     |
+| Auto Apply      | `/auto-apply`: master switch card, mode (manual / assisted / automatic, confirm before automatic), rules form (RHF + shared Zod, dirty / reset / save), sources toggles, recent activity + full log sheet with kind filter                                                           | ✅     |
+| Search Profiles | `/search-profiles`: cards with status, summary, sources; create / edit sheet with every §4.4 field (chips inputs, salary range validation), pause / resume, delete with confirm                                                                                                      | ✅     |
+| Integrations    | `/integrations`: catalog of 3 initial + 6 future sources, planned capabilities, notes, "Connect" is `DisabledFeature`; never claims a source works                                                                                                                                   | ✅     |
+| New primitives  | `ChipsInput`, `CheckboxGroup` (moved out of the filters sheet), `RadioCards`, `DebouncedSearch` (moved out of Vacancies), `Switch size="lg"`, `PageHeader actionsClassName`; `SourceMark` (letter marks, no third-party logos)                                                       | ✅     |
+
+Tests: `apps/web` 26 files / 92 tests (adds board grouping and counts, table sorting, applications
+URL state, rules form and search-profile form mapping, automatic-mode authorization, fixtures of
+applications / automation log / search profiles, integration catalog honesty, chips input, leave
+focus incl. a failed mark, future-time clamp); `packages/shared` 3 files / 24 tests (status change
+with history entry, schemas of automation settings, search profiles, integrations).
+
+Decisions:
+
+- **One application status list, in the UI and the database** (review K1). Migration
+  `20261207185259_application_pipeline_statuses`: Prisma `ApplicationStatus` is now the 10 statuses
+  of master prompt §4.8 (`discovered … withdrawn`), the old submission values moved to a new nullable
+  `Application.submissionState` enum (`draft, queued, submitted, failed`), the default status is
+  `discovered`. `@jobjam/shared` has a single `APPLICATION_STATUSES` (+ `SUBMISSION_STATES`);
+  `VacancyListItem.applicationStatus` uses it ("Discovered" is not shown as a badge on vacancy cards).
+  The dev DB had no application rows; `prisma migrate dev` refuses to run in a non-interactive shell,
+  so the SQL was generated with `prisma migrate diff --from-config-datasource --to-schema` and applied
+  with `prisma migrate deploy`.
+- "Saved" on a vacancy (`SavedVacancy`) and the "Saved" board column are still two separate things;
+  which one wins is a product decision (review T2), not made yet.
+- A manual status change may move a card to any other status (the user corrects their own CRM), never
+  to the same one; it writes a `manual` history entry, keeps the first `appliedAt`, and suggests the
+  next step by status (`applyApplicationStatusChange`, shared so the API can reuse it). Marking an
+  application as sent by hand sets `mode: manual` ("Marked as sent by you"): the agent is never
+  credited with a submission it did not make. `mode` is null until the application is sent.
+- The board shows every column, in §4.8 order, but opens scrolled to "Applied", so at 1440 px the
+  mockup's Applied / Viewed / Responded / Interview are in view; a "← 3 columns" button (and a fade)
+  shows that more columns are to the left. The initial scroll runs once and only while the board is
+  unscrolled, so it never fights the user.
+  Columns are 264 px like the mockup. No "Add card" (it would need a vacancy picker) and no drag and
+  drop (Phase 5): cards move through a "Move to…" menu, and focus follows the moved card.
+- Board cards: in Russian the status line and "Совпадение 92 %" do not fit side by side in 216 px, so
+  the match drops to a second line on the right; English fits on one line like the mockup. Only the
+  verified marker is shown on cards; the table and the details also mark agent-set statuses.
+- Table: salary is not sortable (ranges in different currencies and periods need the API's exchange
+  rates); empty values sort last in both directions.
+- Applications are built from the vacancy fixtures, so "Open vacancy" in the details leads to the real
+  vacancy card, and status changes update the vacancy badge (`['vacancies']` is invalidated).
+- Auto Apply: the master switch, the mode and the source toggles apply at once (optimistic, toast on
+  failure); the rules are a form with Save / Discard. Turning on automatic submissions (mode
+  automatic while enabled, or enabling while in automatic mode) needs a confirm dialog
+  (`needsAuthorization`). List rules open a dialog editor, as the mockup's "value ›" rows suggest.
+- The Overview agent pill and "agent activity" now read the same automation fixtures as Auto Apply,
+  so switching the agent off on Auto Apply shows "Agent off" on Overview.
+- Honest UI: the Sources card always says that no platform is connected and that the agent will
+  not send applications until one is; a source whose planned capabilities do not include applying
+  (Habr Career, Telegram) has a disabled toggle and the visible reason "does not support applying"; Integrations has a notice that integrations do not work yet,
+  capabilities are labeled "Planned", and "Connect" is disabled with "Available later".
+- The integration catalog is product data, not demo data: it lives in
+  `entities/integration/model/catalog.ts` and ships in production too (all sources not connected or
+  coming soon). `linkedin` and `indeed` were added to `SOURCE_KEYS`.
+- Production builds: applications and search profiles show empty states, Auto Apply shows "not
+  available yet" (settings source answers NOT_FOUND); fixture modules are absent from the bundle and
+  Recharts is not loaded on the four new routes (checked in the client reference manifests).
+- Edit / delete of a search profile open dialogs owned by the list, so they outlive the card; after
+  delete focus moves to the nearest card, after edit back to the card.
+
+- Submitted cover letters carry `origin` (`ai_generated | user_written | ai_edited_by_user`) and show
+  it as a badge with "This is the letter as it was sent".
+- Consent for automatic submissions: `AutomationSettings.automaticAuthorizedAt`, set by the server
+  (the fixture) when automatic sending gets turned on; clients cannot send it. `needsAuthorization`
+  lives in `@jobjam/shared` so the API can enforce it in Phase 6.
+- Focus (review Д1): a loading or `aria-disabled` `Button` stays focusable and ignores activation
+  instead of using native `disabled` (which sends focus to `<body>`); this also covers Settings and the
+  auth forms. Form buttons with nothing to save are `aria-disabled`. Removing a chip focuses the next
+  chip or the field; a full chips field is read-only, not disabled; moving a table row keeps focus on
+  its menu button; the status select is not disabled while a change is saved.
+- Unsaved search-profile edits: Esc, a click outside, the close button and "Cancel" ask "Close without
+  saving?" ("Keep editing" / "Discard"); without changes the sheet closes at once.
+
+Carry-overs from the Part 2 review:
+
+- Н2: `isSafeImageSrc` rejects `/\host` paths (+ test).
+- Н3: a failed save / ignore cancels the pending focus move (`onStay` → `cancelLeave`, + test).
+- Н4: stat card labels wrap instead of truncating and the icon is hidden below `sm`
+  ("Собеседования" is whole at 375 px, checked in the browser).
+- Н1: hiding a vacancy from the open details sheet now returns focus to the nearest card on close.
+
+Blocks not in the mockup, designed in its language: the board columns beyond the four of the mockup
+and their empty placeholder, the card "…" menu, the table view, the application details sheet, the
+Auto Apply mode card, today's count in the master switch card, the source rows' connection status,
+the rule editor dialogs, the full activity log sheet, the Search Profiles page and form, the
+Integrations page.
+
+Measurements at 1440 px (mockup quadrant scaled to 1440): board columns 264 px wide with 14 px gaps
+(mockup ≈ 264 / 14), cards 242 px wide (≈ 242), 92–112 px tall (≈ 122: the mockup's cards have more
+inner spacing); Auto Apply columns 493 / 579 px (≈ 501 / 588), master switch card 343–451 × 72 px
+(≈ 333 × 74, wider in Russian). Comparisons: `screens/part3/compare-applications-1440.png`,
+`compare-applications-1440-en.png`, `compare-auto-apply-1440.png` in the task folder.
+
+Known issues (Part 3):
+
+- "Saved" vacancy vs. "Saved" board column: product decision pending (review T2).
+- The fixture "today" count of Auto Apply depends on the local time of day (log items are a few hours
+  old), so it may read "0 of 10" right after midnight.
+- Fixture texts (notes, cover letters) are in the vacancy's language, not the interface language.
+
 ## Tests performed (2026-11-23)
 
 Automated (`pnpm test`, real PostgreSQL + Redis from Docker, separate `jobjam_test` DB):
@@ -335,12 +443,13 @@ Manual:
 
 ## Next tasks
 
-1. Phase 2 Part 3 — Applications, Auto Apply, Search Profiles, Integrations.
-2. Sync the locale cookie from `User.locale` after login.
+1. Phase 3 — vacancy engine (HeadHunter adapter, search profiles API, vacancy feed API).
+2. Decide what "Saved" means: a vacancy mark or the first board column (review T2).
+3. Sync the locale cookie from `User.locale` after login.
 
 ## Prioritized TODO
 
-1. Phase 2 Parts 2–3 (pages on dev fixtures).
+1. Phase 3 (vacancy engine) and the real APIs behind the Phase 2 pages.
 2. Email verification and password reset (then make register non-enumerating).
 3. Redis-backed throttler storage (per-IP and email + IP limits shared across instances);
    session cleanup job for expired/revoked sessions.

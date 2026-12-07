@@ -1,17 +1,12 @@
 import {
   type ActivityPoint,
-  type AgentStatus,
-  type AutomationActivityItem,
   OVERVIEW_PERIOD_DAYS,
   type OverviewPeriod,
   type OverviewStats,
   type SourceShare,
-  type VacancyDetails,
 } from '@jobjam/shared';
-import { fixtureId } from './vacancies';
 
 const DAY = 86_400_000;
-const HOUR = 3_600_000;
 
 export const OVERVIEW_STATS: OverviewStats = {
   periodDays: 7,
@@ -56,40 +51,3 @@ export const SOURCE_SHARES: SourceShare[] = [
   { source: 'lever', count: 52 },
   { source: 'ashby', count: 35 },
 ];
-
-export const AGENT_STATUS: AgentStatus = { mode: 'assisted', enabled: true };
-
-type ActivityTemplate = Pick<AutomationActivityItem, 'kind' | 'reason'> & {
-  vacancyIndex: number;
-  hoursAgo: number;
-};
-
-const AUTOMATION_TEMPLATES: readonly ActivityTemplate[] = [
-  { kind: 'applied', reason: null, vacancyIndex: 0, hoursAgo: 2 },
-  { kind: 'applied', reason: null, vacancyIndex: 2, hoursAgo: 4 },
-  { kind: 'skipped', reason: 'below_threshold', vacancyIndex: 11, hoursAgo: 5 },
-  { kind: 'applied', reason: null, vacancyIndex: 5, hoursAgo: 6 },
-  { kind: 'failed', reason: 'source_error', vacancyIndex: 10, hoursAgo: 8 },
-  { kind: 'skipped', reason: 'excluded_company', vacancyIndex: 18, hoursAgo: 11 },
-  { kind: 'skipped', reason: 'apply_not_supported', vacancyIndex: 4, hoursAgo: 13 },
-];
-
-export function buildAutomationActivity(
-  vacancies: readonly VacancyDetails[],
-  now: number,
-): AutomationActivityItem[] {
-  return AUTOMATION_TEMPLATES.flatMap((template, index) => {
-    const vacancy = vacancies[template.vacancyIndex];
-    if (!vacancy) return [];
-    return [
-      {
-        id: fixtureId('01938a20', index),
-        kind: template.kind,
-        vacancy: { id: vacancy.id, title: vacancy.title, companyName: vacancy.company.name },
-        reason: template.reason,
-        score: vacancy.match?.overallScore ?? null,
-        at: new Date(now - template.hoursAgo * HOUR).toISOString(),
-      },
-    ];
-  });
-}

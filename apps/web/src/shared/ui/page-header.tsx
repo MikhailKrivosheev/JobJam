@@ -6,11 +6,13 @@ export function PageHeader({
   subtitle,
   actions,
   className,
+  actionsClassName,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  actionsClassName?: string;
 }) {
   return (
     <header className={cn('flex flex-wrap items-start justify-between gap-x-6 gap-y-3', className)}>
@@ -18,7 +20,9 @@ export function PageHeader({
         <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
         {subtitle && <p className="mt-1 text-md text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className={cn('flex flex-wrap items-center gap-2', actionsClassName)}>{actions}</div>
+      )}
     </header>
   );
 }

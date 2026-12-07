@@ -37,7 +37,7 @@ describe('vacancy contracts', () => {
     });
     expect(vacancyListQuerySchema.safeParse({ limit: 500 }).success).toBe(false);
     expect(vacancyListQuerySchema.safeParse({ minScore: 101 }).success).toBe(false);
-    expect(vacancyListQuerySchema.safeParse({ sources: ['linkedin'] }).success).toBe(false);
+    expect(vacancyListQuerySchema.safeParse({ sources: ['monster'] }).success).toBe(false);
   });
 
   it('validates an empty page and user state updates', () => {

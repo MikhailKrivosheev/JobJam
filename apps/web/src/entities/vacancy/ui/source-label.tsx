@@ -3,6 +3,7 @@
 import type { SourceKey, VacancySourceRef } from '@jobjam/shared';
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { safeExternalUrl } from '@/shared/lib/safe-url';
 import { Button } from '@/shared/ui/button';
@@ -21,7 +22,7 @@ export function safeSourceLink(source: Pick<VacancySourceRef, 'url'>): SafeSourc
 
 export function useSourceName(): (key: SourceKey | 'other') => string {
   const t = useTranslations('sources');
-  return (key) => t(key);
+  return useCallback((key) => t(key), [t]);
 }
 
 /** Opens a new tab without giving it access to this one. */

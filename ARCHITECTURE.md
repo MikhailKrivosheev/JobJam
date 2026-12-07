@@ -194,6 +194,13 @@ All timestamps are `timestamptz` (stored in UTC, safe for per-user time-zone ari
   `Application.coverLetterId`, `VacancyMatch.searchProfileId`, `AutomationLog.applicationId` the
   service must load the referenced row with `{ id, userId }` before writing, and each module gets an
   integration test that a foreign id is rejected.
+- **Application status vs. submission**: `Application.status` is the CRM pipeline of master
+  prompt §4.8 — `discovered, saved, ready_to_apply, applied, viewed, responded, interview, offer,
+  rejected, withdrawn` (one list, `APPLICATION_STATUSES` in `@jobjam/shared`, the same Prisma enum).
+  How far the sending itself got is a separate nullable `Application.submissionState`
+  (`draft, queued, submitted, failed`); it is not a board column. `Application.mode` says who sent
+  it; a status set by hand to "applied" records the user, never the agent. Shared ↔ Prisma enum
+  parity and seeded `JobSource.key` ⊂ `SOURCE_KEYS` are covered by tests.
 - **Soft delete vs. unique constraints**: unique constraints cover soft-deleted rows too.
   `Application(userId, vacancyId)` — re-applying restores the existing row (clears `deletedAt`)
   instead of inserting. `User.email` — deleting an account anonymizes the email

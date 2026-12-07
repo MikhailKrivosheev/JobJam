@@ -18,7 +18,7 @@ describe('vacancy filters in the URL', () => {
   it('keeps valid values and drops invalid ones independently', () => {
     const filters = parseVacancyFilters(
       new URLSearchParams(
-        'tab=saved&q=%20react%20&source=hh,linkedin,hh&format=remote&salary=200000&currency=RUB&score=70&skills=React,,TypeScript&sort=newest',
+        'tab=saved&q=%20react%20&source=hh,monster,hh&format=remote&salary=200000&currency=RUB&score=70&skills=React,,TypeScript&sort=newest',
       ),
     );
     expect(filters).toEqual({

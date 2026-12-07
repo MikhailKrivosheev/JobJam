@@ -17,4 +17,10 @@ describe('relativeTimeShort', () => {
     );
     expect(plain(relativeTimeShort(ru, 'ru', '2026-11-28T12:00:00Z', now))).toBe('3 дн. назад');
   });
+
+  it('never shows a moment that is a few seconds ahead of the ticking clock as future', () => {
+    const ru = createFormatter({ locale: 'ru' });
+    const soon = '2026-12-01T12:00:06Z';
+    expect(plain(relativeTimeShort(ru, 'ru', soon, now))).not.toMatch(/через/);
+  });
 });

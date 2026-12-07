@@ -15,14 +15,16 @@ export interface LeaveOptions {
   /** The list tab the control sits in; a mark that moves the card out of it calls `onLeave`. */
   tab?: VacancyListTab;
   onLeave?: () => void;
+  /** A mark failed: a card that left the tab is back. */
+  onStay?: () => void;
 }
 
 export function useVacancyMarks(
   vacancy: Pick<VacancyListItem, 'id' | 'userState'>,
-  { tab, onLeave }: LeaveOptions = {},
+  { tab, onLeave, onStay }: LeaveOptions = {},
 ) {
   const t = useTranslations('vacancy.actions');
-  const action = useVacancyAction(vacancy.id);
+  const action = useVacancyAction(vacancy.id, { onFailed: onStay });
   const state = vacancy.userState;
 
   function run(update: VacancyUserStateUpdate) {

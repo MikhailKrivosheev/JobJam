@@ -37,9 +37,10 @@ export function StatCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="truncate text-base text-muted">{label}</p>
+        {/* Half a phone screen is too narrow for a long label next to the icon: drop the icon. */}
+        <p className="line-clamp-2 min-w-0 text-base break-words text-muted">{label}</p>
         {Icon && (
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-raised text-muted">
+          <span className="inline-flex size-8 shrink-0 max-sm:hidden items-center justify-center rounded-control bg-surface-raised text-muted">
             <Icon aria-hidden className="size-4" />
           </span>
         )}

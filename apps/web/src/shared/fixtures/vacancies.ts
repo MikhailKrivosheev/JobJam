@@ -44,6 +44,10 @@ function sourceUrl(key: SourceKey, company: string, index: number): string {
       return `https://jobs.lever.co/${slug(company)}/${n}`;
     case 'ashby':
       return `https://jobs.ashbyhq.com/${slug(company)}/${n}`;
+    case 'linkedin':
+      return `https://www.linkedin.com/jobs/view/${n}`;
+    case 'indeed':
+      return `https://www.indeed.com/viewjob?jk=${n}`;
     case 'rss':
     case 'mock':
       return `https://example.com/jobs/${n}`;
@@ -90,7 +94,8 @@ function buildListItem(row: VacancyRow, index: number, now: number): VacancyList
       ignored: row.state?.ignored ?? false,
       interesting: row.state?.interesting ?? false,
     },
-    applicationStatus: row.applicationStatus ?? null,
+    // Set from the application fixtures, which own the pipeline status.
+    applicationStatus: null,
   };
 }
 

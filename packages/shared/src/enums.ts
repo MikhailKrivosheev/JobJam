@@ -10,6 +10,8 @@ export const SOURCE_KEYS = [
   'hh',
   'habr',
   'telegram',
+  'linkedin',
+  'indeed',
   'rss',
   'greenhouse',
   'lever',
@@ -18,19 +20,26 @@ export const SOURCE_KEYS = [
 export const sourceKeySchema = z.enum(SOURCE_KEYS);
 export type SourceKey = z.infer<typeof sourceKeySchema>;
 
+/** CRM pipeline of the master prompt (§4.8), in board order; the same enum in Prisma. */
 export const APPLICATION_STATUSES = [
-  'draft',
-  'queued',
-  'submitted',
+  'discovered',
+  'saved',
+  'ready_to_apply',
+  'applied',
   'viewed',
+  'responded',
   'interview',
   'offer',
   'rejected',
   'withdrawn',
-  'failed',
 ] as const;
 export const applicationStatusSchema = z.enum(APPLICATION_STATUSES);
 export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
+
+/** Technical stage of sending an application; separate from the CRM status. */
+export const SUBMISSION_STATES = ['draft', 'queued', 'submitted', 'failed'] as const;
+export const submissionStateSchema = z.enum(SUBMISSION_STATES);
+export type SubmissionState = z.infer<typeof submissionStateSchema>;
 
 // `manual` = set by the user, `verified` = confirmed by the source, `system` = set by automation.
 export const STATUS_CHANGE_SOURCES = ['manual', 'verified', 'system'] as const;

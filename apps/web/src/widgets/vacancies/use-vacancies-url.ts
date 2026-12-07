@@ -8,17 +8,10 @@ import {
   type VacancyFilters,
   writeVacancyFilters,
 } from '@/entities/vacancy/model/list-params';
+import { navigateSearch } from '@/shared/lib/history-url';
 
 const DETAILS_PARAM = 'vacancy';
 const vacancyIdSchema = z.uuid();
-
-// Native history updates are synced into useSearchParams by Next without a server round trip.
-function navigate(pathname: string, params: URLSearchParams, mode: 'push' | 'replace') {
-  const search = params.toString();
-  const url = search ? `${pathname}?${search}` : pathname;
-  if (mode === 'push') window.history.pushState(null, '', url);
-  else window.history.replaceState(null, '', url);
-}
 
 /** Filters, search, tab, sort and the open vacancy all live in the URL (shareable, Back works). */
 export function useVacanciesUrl() {
@@ -37,7 +30,7 @@ export function useVacanciesUrl() {
 
   const setFilters = useCallback(
     (next: VacancyFilters, mode: 'push' | 'replace' = 'push') => {
-      navigate(pathname, writeVacancyFilters(current, next), mode);
+      navigateSearch(pathname, writeVacancyFilters(current, next), mode);
     },
     [current, pathname],
   );
@@ -55,7 +48,7 @@ export function useVacanciesUrl() {
     (id: string) => {
       const params = new URLSearchParams(current);
       params.set(DETAILS_PARAM, id);
-      navigate(pathname, params, 'push');
+      navigateSearch(pathname, params, 'push');
       pushedDetails.current = true;
     },
     [current, pathname],
@@ -69,7 +62,7 @@ export function useVacanciesUrl() {
     }
     const params = new URLSearchParams(current);
     params.delete(DETAILS_PARAM);
-    navigate(pathname, params, 'replace');
+    navigateSearch(pathname, params, 'replace');
   }, [current, pathname]);
 
   return { filters, setFilters, openId, detailsHref, openDetails, closeDetails };

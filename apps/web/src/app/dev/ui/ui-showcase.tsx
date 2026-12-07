@@ -75,6 +75,8 @@ import { Slider } from '@/shared/ui/slider';
 import { StatCard } from '@/shared/ui/stat-card';
 import { StatusDot } from '@/shared/ui/status-dot';
 import { Switch } from '@/shared/ui/switch';
+import { ChipsInput } from '@/shared/ui/chips-input';
+import { RadioCard, RadioCards } from '@/shared/ui/radio-cards';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
 import { Textarea } from '@/shared/ui/textarea';
@@ -141,8 +143,11 @@ function Row({ children }: { children: ReactNode }) {
 export function UiShowcase() {
   const t = useTranslations('devUi');
   const s = useTranslations('devUi.sample');
+  const tCommon = useTranslations('common');
+  const tMode = useTranslations('autoApply.mode');
   const format = useFormatter();
   const [minScore, setMinScore] = useState([75]);
+  const [skills, setSkills] = useState<string[]>(['React', 'TypeScript']);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmOpenerRef = useRef<HTMLButtonElement>(null);
   const badgeStatus = { success: s('success'), info: s('info'), warning: s('warning') };
@@ -293,6 +298,27 @@ export function UiShowcase() {
               <span>{format.number(0, { style: 'percent' })}</span>
               <span>{format.number(1, { style: 'percent' })}</span>
             </div>
+          </div>
+        </div>
+        <div className="mt-6 grid gap-6 md:grid-cols-3">
+          <FormField label={s('skills')} hint={tCommon('listHint')}>
+            {(control) => (
+              <ChipsInput {...control} value={skills} onChange={setSkills} placeholder="Vue" />
+            )}
+          </FormField>
+          <RadioCards defaultValue="assisted" aria-label={tMode('title')}>
+            {(['manual', 'assisted'] as const).map((mode) => (
+              <RadioCard
+                key={mode}
+                value={mode}
+                title={tMode(`${mode}.title`)}
+                description={tMode(`${mode}.description`)}
+              />
+            ))}
+          </RadioCards>
+          <div className="flex items-center justify-between gap-3 self-start">
+            <Label htmlFor="sw-large">{s('autoApply')}</Label>
+            <Switch id="sw-large" size="lg" defaultChecked />
           </div>
         </div>
       </Section>

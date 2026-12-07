@@ -12,5 +12,6 @@ export function safeExternalUrl(value: string): URL | null {
 
 /** Image sources we render: same-origin paths or http(s) URLs. */
 export function isSafeImageSrc(value: string): boolean {
-  return /^\/(?!\/)/.test(value) || safeExternalUrl(value) !== null;
+  // Browsers read `/\host` like `//host`, a foreign origin.
+  return /^\/(?![/\\])/.test(value) || safeExternalUrl(value) !== null;
 }

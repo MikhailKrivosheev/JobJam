@@ -13,6 +13,8 @@ interface ConfirmDialogProps {
   title: ReactNode;
   description: ReactNode;
   confirmLabel: string;
+  /** Defaults to "Cancel"; name what staying means when that is clearer ("Keep editing"). */
+  cancelLabel?: string;
   onConfirm: () => void;
   destructive?: boolean;
   loading?: boolean;
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   destructive = false,
   loading = false,
@@ -71,7 +74,7 @@ export function ConfirmDialog({
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialogPrimitive.Cancel asChild>
               <Button variant="outline" disabled={loading}>
-                {t('cancel')}
+                {cancelLabel ?? t('cancel')}
               </Button>
             </AlertDialogPrimitive.Cancel>
             <Button

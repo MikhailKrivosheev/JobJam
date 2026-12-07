@@ -21,15 +21,25 @@ enum Locale {
   en
 }
 
+// CRM pipeline of the master prompt §4.8, in board order.
 enum ApplicationStatus {
-  draft
-  queued
-  submitted
+  discovered
+  saved
+  ready_to_apply
+  applied
   viewed
+  responded
   interview
   offer
   rejected
   withdrawn
+}
+
+// Technical stage of sending an application; not a CRM status.
+enum SubmissionState {
+  draft
+  queued
+  submitted
   failed
 }
 
@@ -548,7 +558,9 @@ model Application {
   vacancyId           String            @db.Uuid
   resumeId            String?           @db.Uuid
   coverLetterId       String?           @db.Uuid
-  status              ApplicationStatus @default(draft)
+  status              ApplicationStatus @default(discovered)
+  // Null until the application is being sent (by the user or the agent).
+  submissionState     SubmissionState?
   mode                AutomationMode    @default(manual)
   // Id of the application on the source platform, when submitted via its API.
   externalId          String?

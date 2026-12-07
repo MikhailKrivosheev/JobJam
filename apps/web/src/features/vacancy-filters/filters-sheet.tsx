@@ -3,7 +3,7 @@
 import { EMPLOYMENT_TYPES, type SourceKey, WORK_FORMATS } from '@jobjam/shared';
 import { SlidersHorizontal } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   clearPanelFilters,
   countActiveFilters,
@@ -11,12 +11,12 @@ import {
 } from '@/entities/vacancy/model/list-params';
 import { useSourceName } from '@/entities/vacancy/ui/source-label';
 import { cn } from '@/shared/lib/cn';
+import { toggleItem } from '@/shared/lib/list-items';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
-import { Checkbox } from '@/shared/ui/checkbox';
+import { CheckboxGroup } from '@/shared/ui/checkbox-group';
 import { FormField } from '@/shared/ui/form-field';
 import { Input } from '@/shared/ui/input';
-import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import {
   Sheet,
@@ -56,45 +56,6 @@ const POPULAR_SKILLS = [
   'Kubernetes',
   'Jest',
 ] as const;
-
-function toggle<T>(list: readonly T[], value: T): T[] {
-  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-}
-
-function CheckboxGroup<T extends string>({
-  legend,
-  options,
-  selected,
-  label,
-  onChange,
-}: {
-  legend: string;
-  options: readonly T[];
-  selected: readonly T[];
-  label: (value: T) => string;
-  onChange: (next: T[]) => void;
-}) {
-  const id = useId();
-  return (
-    <fieldset className="flex flex-col gap-2.5">
-      <legend className="mb-2.5 text-sm font-medium">{legend}</legend>
-      {options.map((value) => (
-        <div key={value} className="flex items-center gap-2.5">
-          <Checkbox
-            id={`${id}-${value}`}
-            checked={selected.includes(value)}
-            onCheckedChange={() => {
-              onChange(toggle(selected, value));
-            }}
-          />
-          <Label htmlFor={`${id}-${value}`} className="font-normal text-foreground/90">
-            {label(value)}
-          </Label>
-        </div>
-      ))}
-    </fieldset>
-  );
-}
 
 function Section({ children }: { children: ReactNode }) {
   return (
@@ -262,7 +223,7 @@ export function FiltersSheet({
                       type="button"
                       aria-pressed={on}
                       onClick={() => {
-                        setDraft({ ...draft, skills: toggle(draft.skills, skill) });
+                        setDraft({ ...draft, skills: toggleItem(draft.skills, skill) });
                       }}
                       className={cn(
                         'focus-ring h-7 rounded-control border px-2.5 text-xs font-medium transition-colors',

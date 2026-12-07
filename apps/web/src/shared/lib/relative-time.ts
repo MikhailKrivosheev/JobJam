@@ -13,5 +13,7 @@ export function relativeTimeShort(
   date: string | Date,
   now: Date,
 ): string {
-  return format.relativeTime(new Date(date), { now, style: STYLE[locale] });
+  const time = new Date(date);
+  // `now` ticks once a minute, so something saved a moment ago would read "in 5 seconds".
+  return format.relativeTime(time > now ? now : time, { now, style: STYLE[locale] });
 }

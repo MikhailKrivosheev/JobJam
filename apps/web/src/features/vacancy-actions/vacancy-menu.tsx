@@ -19,6 +19,7 @@ export function VacancyMenu({
   onOpenDetails,
   tab,
   onLeave,
+  onStay,
 }: {
   vacancy: Pick<VacancyListItem, 'id' | 'userState' | 'title'>;
   onOpenDetails: () => void;
@@ -31,6 +32,7 @@ export function VacancyMenu({
       leaving.current = true;
       onLeave?.();
     },
+    onStay,
   });
   const { interesting, ignored } = vacancy.userState;
   return (

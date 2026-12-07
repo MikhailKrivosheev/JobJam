@@ -1,4 +1,9 @@
-import type { OverviewPeriod, VacancyListQuery } from '@jobjam/shared';
+import type {
+  ApplicationListQuery,
+  AutomationLogKind,
+  OverviewPeriod,
+  VacancyListQuery,
+} from '@jobjam/shared';
 
 export const queryKeys = {
   profile: ['profile'] as const,
@@ -18,5 +23,25 @@ export const queryKeys = {
     sources: ['overview', 'sources'] as const,
     agent: ['overview', 'agent'] as const,
     automation: (limit: number) => ['overview', 'automation', limit] as const,
+  },
+  applications: {
+    all: ['applications'] as const,
+    lists: ['applications', 'list'] as const,
+    list: (query: ApplicationListQuery) => ['applications', 'list', query] as const,
+    detail: (id: string) => ['applications', 'detail', id] as const,
+  },
+  automation: {
+    all: ['automation'] as const,
+    settings: ['automation', 'settings'] as const,
+    status: ['automation', 'status'] as const,
+    logs: ['automation', 'log'] as const,
+    log: (kinds: readonly AutomationLogKind[], limit: number) =>
+      ['automation', 'log', kinds, limit] as const,
+  },
+  searchProfiles: {
+    all: ['search-profiles'] as const,
+  },
+  integrations: {
+    all: ['integrations'] as const,
   },
 };

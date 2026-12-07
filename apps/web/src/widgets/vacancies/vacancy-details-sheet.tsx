@@ -17,6 +17,7 @@ import {
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 import { useVacancy } from '@/entities/vacancy/api/queries';
+import { applicationBadgeStatus } from '@/entities/vacancy/model/application-badge';
 import { RECOMMENDATION_TONE, scoreTone } from '@/entities/vacancy/model/score';
 import { useSalaryText } from '@/entities/vacancy/ui/salary-text';
 import { safeSourceLink, useSourceName } from '@/entities/vacancy/ui/source-label';
@@ -198,6 +199,7 @@ function DetailsContent({ vacancy }: { vacancy: VacancyDetails }) {
   const marks = useVacancyMarks(vacancy);
   const languageName = new Intl.DisplayNames([locale], { type: 'language' });
   const { saved, ignored, interesting } = vacancy.userState;
+  const badgeStatus = applicationBadgeStatus(vacancy.applicationStatus);
   const sourceLinks = vacancy.sources.map((source) => ({ source, link: safeSourceLink(source) }));
   const primaryLink = sourceLinks.find((entry) => entry.link !== null)?.link;
   const notSpecified = <span className="text-subtle">{t('notSpecified')}</span>;
@@ -219,9 +221,9 @@ function DetailsContent({ vacancy }: { vacancy: VacancyDetails }) {
             <p className="mt-1 text-sm text-muted">
               {[place, salaryText(vacancy.salary)].filter(Boolean).join(' · ')}
             </p>
-            {vacancy.applicationStatus && (
+            {badgeStatus && (
               <Badge variant="info" className="mt-2">
-                {tVacancy(`applicationStatus.${vacancy.applicationStatus}`)}
+                {tVacancy(`applicationStatus.${badgeStatus}`)}
               </Badge>
             )}
           </div>
@@ -457,7 +459,16 @@ function DetailsSkeleton() {
   );
 }
 
-export function VacancyDetailsSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
+export function VacancyDetailsSheet({
+  id,
+  onClose,
+  returnFocusTo,
+}: {
+  id: string | null;
+  onClose: () => void;
+  /** Where focus goes when the opener is gone (the card was hidden from the panel). */
+  returnFocusTo?: (id: string) => HTMLElement | null;
+}) {
   const t = useTranslations('vacancyDetails');
   const devState = useDevState();
   // Keep the last vacancy rendered while the panel animates out.
@@ -489,7 +500,8 @@ export function VacancyDetailsSheet({ id, onClose }: { id: string | null; onClos
           event.preventDefault();
           const target = opener.current?.isConnected
             ? opener.current
-            : document.getElementById('main');
+            : ((shownId === null ? null : returnFocusTo?.(shownId)) ??
+              document.getElementById('main'));
           target?.focus();
         }}
       >

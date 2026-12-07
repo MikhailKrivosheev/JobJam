@@ -60,7 +60,7 @@ export function useVacancy(id: string | null) {
 }
 
 /** Save / ignore / interesting for one vacancy, optimistic in every cached list and the details. */
-export function useVacancyAction(id: string) {
+export function useVacancyAction(id: string, { onFailed }: { onFailed?: () => void } = {}) {
   const client = useQueryClient();
   const { apiError } = useErrorText();
   return useMutation({
@@ -80,6 +80,7 @@ export function useVacancyAction(id: string) {
     onError: (error, _variables, context) => {
       for (const [key, data] of context?.snapshot ?? []) client.setQueryData(key, data);
       toast.error(apiError(error));
+      onFailed?.();
     },
     // Tab counts and list membership come from the source of truth.
     onSettled: () => client.invalidateQueries({ queryKey: queryKeys.vacancies.all }),

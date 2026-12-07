@@ -21,6 +21,7 @@ describe('isSafeImageSrc', () => {
     expect(isSafeImageSrc('/logos/acme.png')).toBe(true);
     expect(isSafeImageSrc('https://cdn.example.com/a.png')).toBe(true);
     expect(isSafeImageSrc('//evil.example.com/a.png')).toBe(false);
+    expect(isSafeImageSrc('/\\evil.example.com/a.png')).toBe(false);
     expect(isSafeImageSrc('javascript:alert(1)')).toBe(false);
   });
 });

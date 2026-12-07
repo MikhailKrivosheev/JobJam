@@ -9,6 +9,7 @@ import { relativeTimeShort } from '@/shared/lib/relative-time';
 import { Badge } from '@/shared/ui/badge';
 import { CompanyLogo } from '@/shared/ui/company-logo';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { applicationBadgeStatus } from '../model/application-badge';
 import { MatchScore } from './match-score';
 import { useSalaryText } from './salary-text';
 import { OriginalLink } from './source-label';
@@ -86,6 +87,7 @@ export function VacancyCard({
   const place = useVacancyPlace()(vacancy);
   const salary = salaryText(vacancy.salary);
   const [primarySource] = vacancy.sources;
+  const badgeStatus = applicationBadgeStatus(vacancy.applicationStatus);
 
   return (
     <article className="relative flex min-w-0 flex-col rounded-card border border-border-subtle bg-surface px-5 pt-5 pb-4 transition-colors hover:border-border">
@@ -151,9 +153,7 @@ export function VacancyCard({
             {relativeTimeShort(format, locale, vacancy.discoveredAt, now)}
           </time>
           {vacancy.userState.interesting && <Badge variant="primary">{t('interesting')}</Badge>}
-          {vacancy.applicationStatus && (
-            <Badge variant="info">{t(`applicationStatus.${vacancy.applicationStatus}`)}</Badge>
-          )}
+          {badgeStatus && <Badge variant="info">{t(`applicationStatus.${badgeStatus}`)}</Badge>}
         </div>
         {actions && <div className="relative z-10 flex shrink-0 items-center gap-1">{actions}</div>}
       </footer>

@@ -8,7 +8,7 @@ import {
 } from '@jobjam/shared';
 import { Bookmark, BriefcaseBusiness, EyeOff, SearchX } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useVacancies } from '@/entities/vacancy/api/queries';
 import {
   clearPanelFilters,
@@ -27,51 +27,20 @@ import { Card } from '@/shared/ui/card';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { ErrorState } from '@/shared/ui/error-state';
 import { PageHeader } from '@/shared/ui/page-header';
-import { SearchInput } from '@/shared/ui/search-input';
+import { DebouncedSearch } from '@/shared/ui/debounced-search';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs';
+import {
+  cancelLeave,
+  nearestAvailable,
+  type PendingFocus,
+  planLeave,
+  settleLeave,
+} from '@/shared/lib/leave-focus';
 import { useVacanciesUrl } from './use-vacancies-url';
 import { VacancyDetailsSheet } from './vacancy-details-sheet';
 
-const SEARCH_DEBOUNCE_MS = 300;
 const EMPTY_ICONS = { all: BriefcaseBusiness, saved: Bookmark, ignored: EyeOff } as const;
-
-function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) => void }) {
-  const t = useTranslations('vacancies');
-  const [text, setText] = useState(value);
-  const lastSent = useRef(value);
-
-  // Follow the URL when it changes from outside (Back, a reset), not while typing.
-  useEffect(() => {
-    if (value !== lastSent.current) {
-      lastSent.current = value;
-      setText(value);
-    }
-  }, [value]);
-
-  useEffect(() => {
-    if (text.trim() === lastSent.current) return;
-    const timer = setTimeout(() => {
-      lastSent.current = text.trim();
-      onSearch(text.trim());
-    }, SEARCH_DEBOUNCE_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [text, onSearch]);
-
-  return (
-    <SearchInput
-      aria-label={t('searchLabel')}
-      placeholder={t('search')}
-      value={text}
-      onChange={(event) => {
-        setText(event.target.value);
-      }}
-      className="sm:w-72"
-    />
-  );
-}
 
 export function VacanciesView() {
   const t = useTranslations('vacancies');
@@ -97,20 +66,37 @@ export function VacanciesView() {
   // A card that leaves the tab (hidden, unsaved, restored) takes the focused control with it.
   const cardLinks = useRef(new Map<string, HTMLAnchorElement>());
   const tabPanel = useRef<HTMLDivElement>(null);
-  const pendingFocus = useRef<{ leaving: string; next: string | null } | null>(null);
+  const pendingFocus = useRef<PendingFocus | null>(null);
+  const order = useMemo(() => items.map((vacancy) => vacancy.id), [items]);
+  // Card order when the details panel opened: hiding from the panel removes the card meanwhile.
+  const orderAtOpen = useRef<string[]>([]);
 
   useEffect(() => {
-    const pending = pendingFocus.current;
-    if (!pending || items.some((vacancy) => vacancy.id === pending.leaving)) return;
+    const settled = settleLeave(pendingFocus.current, order);
+    if (!settled) return;
     pendingFocus.current = null;
-    const link = pending.next ? cardLinks.current.get(pending.next) : undefined;
+    const link = settled.next ? cardLinks.current.get(settled.next) : undefined;
     (link ?? tabPanel.current)?.focus();
-  }, [items]);
+  }, [order]);
+
+  const openDetails = (id: string) => {
+    orderAtOpen.current = order;
+    url.openDetails(id);
+  };
 
   const onLeave = (id: string) => {
-    const index = items.findIndex((vacancy) => vacancy.id === id);
-    const next = items[index + 1] ?? items[index - 1];
-    pendingFocus.current = { leaving: id, next: next?.id ?? null };
+    pendingFocus.current = planLeave(order, id);
+  };
+
+  const onStay = (id: string) => {
+    pendingFocus.current = cancelLeave(pendingFocus.current, id);
+  };
+
+  const focusAfterDetails = (id: string): HTMLElement | null => {
+    const own = cardLinks.current.get(id);
+    if (own) return own;
+    const next = nearestAvailable(orderAtOpen.current, id, (other) => cardLinks.current.has(other));
+    return (next ? cardLinks.current.get(next) : undefined) ?? tabPanel.current;
   };
 
   const onSearch = (q: string) => {
@@ -169,7 +155,13 @@ export function VacanciesView() {
             ))}
           </TabsList>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <SearchBox value={filters.q ?? ''} onSearch={onSearch} />
+            <DebouncedSearch
+              value={filters.q ?? ''}
+              onSearch={onSearch}
+              label={t('searchLabel')}
+              placeholder={t('search')}
+              className="sm:w-72"
+            />
             <div className="flex gap-2">
               <Select
                 value={filters.sort}
@@ -266,7 +258,7 @@ export function VacanciesView() {
                         }}
                         href={url.detailsHref(vacancy.id)}
                         onOpen={() => {
-                          url.openDetails(vacancy.id);
+                          openDetails(vacancy.id);
                         }}
                         actions={
                           <>
@@ -276,8 +268,11 @@ export function VacanciesView() {
                               onLeave={() => {
                                 onLeave(vacancy.id);
                               }}
+                              onStay={() => {
+                                onStay(vacancy.id);
+                              }}
                               onOpenDetails={() => {
-                                url.openDetails(vacancy.id);
+                                openDetails(vacancy.id);
                               }}
                             />
                             <SaveToggle
@@ -285,6 +280,9 @@ export function VacanciesView() {
                               tab={filters.tab}
                               onLeave={() => {
                                 onLeave(vacancy.id);
+                              }}
+                              onStay={() => {
+                                onStay(vacancy.id);
                               }}
                             />
                           </>
@@ -320,7 +318,11 @@ export function VacanciesView() {
         </TabsContent>
       </Tabs>
 
-      <VacancyDetailsSheet id={url.openId} onClose={url.closeDetails} />
+      <VacancyDetailsSheet
+        id={url.openId}
+        onClose={url.closeDetails}
+        returnFocusTo={focusAfterDetails}
+      />
     </div>
   );
 }

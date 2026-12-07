@@ -36,6 +36,14 @@ export interface ButtonProps extends ComponentProps<'button'>, VariantProps<type
   loading?: boolean;
 }
 
+/**
+ * A busy or `aria-disabled` button stays focusable but ignores activation: the native `disabled`
+ * would move keyboard focus to <body> the moment a pressed button starts loading.
+ */
+export function isInactive(loading: boolean, ariaDisabled: ButtonProps['aria-disabled']): boolean {
+  return loading || ariaDisabled === true || ariaDisabled === 'true';
+}
+
 export function Button({
   variant,
   size,
@@ -45,22 +53,34 @@ export function Button({
   className,
   children,
   type = 'button',
+  onClick,
+  'aria-disabled': ariaDisabled,
   ...props
 }: ButtonProps) {
   const classes = cn(buttonVariants({ variant, size }), className);
   if (asChild) {
     return (
-      <Slot.Root className={classes} {...props}>
+      <Slot.Root className={classes} onClick={onClick} aria-disabled={ariaDisabled} {...props}>
         {children}
       </Slot.Root>
     );
   }
+  const inactive = isInactive(loading, ariaDisabled);
   return (
     <button
       type={type}
-      disabled={Boolean(disabled) || loading}
+      disabled={disabled}
+      aria-disabled={inactive || undefined}
       aria-busy={loading || undefined}
       className={classes}
+      onClick={(event) => {
+        // Also stops the implicit form submission that Enter in a field triggers through this click.
+        if (inactive) {
+          event.preventDefault();
+          return;
+        }
+        onClick?.(event);
+      }}
       {...props}
     >
       {loading && <LoaderCircle aria-hidden className="animate-spin" />}

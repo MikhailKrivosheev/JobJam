@@ -1,6 +1,5 @@
 import {
   activityPointSchema,
-  automationActivityItemSchema,
   OVERVIEW_PERIODS,
   OVERVIEW_PERIOD_DAYS,
   overviewStatsSchema,
@@ -9,7 +8,7 @@ import {
   vacancyListItemSchema,
 } from '@jobjam/shared';
 import { describe, expect, it } from 'vitest';
-import { buildActivity, buildAutomationActivity, OVERVIEW_STATS, SOURCE_SHARES } from './overview';
+import { buildActivity, OVERVIEW_STATS, SOURCE_SHARES } from './overview';
 import { buildVacancyFixtures, toListItem } from './vacancies';
 
 const NOW = Date.parse('2026-12-01T12:00:00Z');
@@ -42,9 +41,6 @@ describe('overview fixtures', () => {
   it('parse with the shared contracts', () => {
     expect(() => overviewStatsSchema.parse(OVERVIEW_STATS)).not.toThrow();
     expect(() => sourceShareSchema.array().parse(SOURCE_SHARES)).not.toThrow();
-    expect(() =>
-      automationActivityItemSchema.array().parse(buildAutomationActivity(vacancies, NOW)),
-    ).not.toThrow();
   });
 
   it('build one activity point per day, ending today', () => {

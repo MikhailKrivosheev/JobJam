@@ -1,5 +1,4 @@
 import type {
-  ApplicationStatus,
   EmploymentType,
   SalaryPeriod,
   SeniorityLevel,
@@ -27,7 +26,6 @@ export interface VacancyRow {
   score: number | null;
   englishLevel?: 'B1' | 'B2' | 'C1';
   state?: Partial<VacancyUserState>;
-  applicationStatus?: ApplicationStatus;
 }
 
 /** Skills of the fixture user, used to derive matched / missing skills. */
@@ -72,7 +70,6 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     score: 92,
     englishLevel: 'C1',
     state: { interesting: true },
-    applicationStatus: 'submitted',
   },
   {
     title: 'Старший frontend-разработчик',
@@ -105,7 +102,6 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     hoursAgo: 4,
     score: 88,
     englishLevel: 'B2',
-    applicationStatus: 'interview',
   },
   {
     title: 'Frontend-разработчик (React)',
@@ -683,6 +679,5 @@ export const VACANCY_ROWS: readonly VacancyRow[] = [
     sources: ['hh', 'telegram'],
     hoursAgo: 160,
     score: 74,
-    applicationStatus: 'viewed',
   },
 ];
