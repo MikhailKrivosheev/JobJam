@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Application" ALTER COLUMN "mode" DROP NOT NULL,
+ALTER COLUMN "mode" DROP DEFAULT;

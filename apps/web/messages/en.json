@@ -1,0 +1,944 @@
+{
+  "common": {
+    "appName": "JobJam",
+    "tagline": "Your AI job search assistant",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "availableLater": "Available later",
+    "errorTitle": "Could not load data",
+    "errorDescription": "Check your connection and try again.",
+    "removeItem": "Remove “{item}”",
+    "listFull": "The list is full",
+    "done": "Done",
+    "reset": "Reset",
+    "edit": "Edit",
+    "delete": "Delete",
+    "listHint": "Press Enter or a comma to add"
+  },
+  "locale": {
+    "label": "Language",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "toRegister": "Create one"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Sign up to start your job search",
+      "submit": "Create account",
+      "hasAccount": "Already have an account?",
+      "toLogin": "Sign in"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "How should we call you",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters"
+    }
+  },
+  "nav": {
+    "label": "Main navigation",
+    "open": "Open menu",
+    "skipToContent": "Skip to content",
+    "overview": "Overview",
+    "vacancies": "Vacancies",
+    "applications": "Applications",
+    "autoApply": "Auto Apply",
+    "searchProfiles": "Search Profiles",
+    "integrations": "Integrations",
+    "settings": "Settings"
+  },
+  "userMenu": {
+    "settings": "Settings",
+    "language": "Language",
+    "logout": "Sign out"
+  },
+  "sources": {
+    "mock": "Test source",
+    "hh": "HeadHunter",
+    "habr": "Habr Career",
+    "telegram": "Telegram",
+    "rss": "RSS",
+    "greenhouse": "Greenhouse",
+    "lever": "Lever",
+    "ashby": "Ashby",
+    "other": "Other",
+    "linkedin": "LinkedIn",
+    "indeed": "Indeed"
+  },
+  "vacancy": {
+    "matchScore": "Match Score",
+    "noAnalysis": "Analysis queued",
+    "openOn": "Open on {host}",
+    "interesting": "Interesting",
+    "moreSkills": "{count, plural, one {# more skill} other {# more skills}}: {skills}",
+    "salary": {
+      "from": "from {amount}",
+      "to": "up to {amount}",
+      "notSpecified": "Salary not specified",
+      "period": {
+        "hour": "{amount} per hour",
+        "month": "{amount}",
+        "year": "{amount} per year"
+      }
+    },
+    "workFormat": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "office": "On-site"
+    },
+    "employmentType": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "contract": "Contract",
+      "internship": "Internship"
+    },
+    "seniority": {
+      "intern": "Intern",
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "lead": "Lead"
+    },
+    "recommendation": {
+      "strong_match": "Worth applying",
+      "possible_match": "Worth considering",
+      "poor_match": "Better skip"
+    },
+    "actions": {
+      "save": "Save",
+      "savedLabel": "Saved",
+      "ignore": "Hide",
+      "unignore": "Bring back",
+      "markInteresting": "Mark as interesting",
+      "unmarkInteresting": "Unmark as interesting",
+      "more": "Actions for “{title}”",
+      "openDetails": "Details",
+      "generateLetter": "Generate cover letter",
+      "apply": "Apply",
+      "ignoredToast": "Vacancy hidden",
+      "ignoredSavedToast": "Vacancy hidden and removed from the applications board",
+      "savedToast": "Saved: the vacancy is on the applications board, in “Saved”",
+      "unsavedToast": "Removed from saved and from the applications board",
+      "undo": "Undo",
+      "saveTitle": "Save “{title}”",
+      "unsaveTitle": "Remove “{title}” from saved",
+      "inProgressLabel": "In progress",
+      "inProgressTitle": "“{title}”: application in progress",
+      "inProgressReason": "The application is already in progress: “{status}”. Change its status on the applications board."
+    },
+    "openTitleOn": "Open “{title}” on {host}",
+    "applicationStatus": {
+      "discovered": "Discovered",
+      "saved": "In your pipeline",
+      "ready_to_apply": "Ready to apply",
+      "applied": "Applied",
+      "viewed": "Application viewed",
+      "responded": "Recruiter replied",
+      "interview": "Interview",
+      "offer": "Offer",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    }
+  },
+  "vacancies": {
+    "title": "Vacancies",
+    "loading": "Loading vacancies…",
+    "tabs": {
+      "label": "Vacancy lists",
+      "all": "All Vacancies",
+      "saved": "Saved",
+      "ignored": "Ignored",
+      "allShort": "All"
+    },
+    "search": "Search vacancies...",
+    "searchLabel": "Search vacancies",
+    "sort": {
+      "label": "Sort by",
+      "relevance": "Best match",
+      "newest": "Newest first",
+      "salary": "Highest salary"
+    },
+    "filters": {
+      "open": "Filters",
+      "title": "Filters",
+      "description": "Show only the vacancies that fit",
+      "activeCount": "{count, plural, one {# filter active} other {# filters active}}",
+      "source": "Source",
+      "format": "Work format",
+      "employment": "Employment",
+      "salary": "Salary from",
+      "salaryPlaceholder": "e.g. 3000",
+      "currency": "Currency",
+      "minScore": "Minimum match",
+      "minScoreAny": "Any",
+      "skills": "Skills",
+      "reset": "Reset",
+      "apply": "Show"
+    },
+    "shown": "Showing {shown, number} of {total, number}",
+    "loadMore": "Show more",
+    "empty": {
+      "all": {
+        "title": "No vacancies yet",
+        "description": "Create a search profile and matching vacancies will show up here."
+      },
+      "saved": {
+        "title": "No saved vacancies",
+        "description": "Use the bookmark on a card to come back to a vacancy later."
+      },
+      "ignored": {
+        "title": "No hidden vacancies",
+        "description": "Hidden vacancies stay out of the main list; you can bring them back from here."
+      },
+      "filtered": {
+        "title": "Nothing found",
+        "description": "Try another search or loosen the filters.",
+        "reset": "Reset search and filters"
+      }
+    },
+    "results": "Vacancy list",
+    "loadMoreError": "Could not load more vacancies."
+  },
+  "vacancyDetails": {
+    "loading": "Loading the vacancy…",
+    "notFoundTitle": "Vacancy not found",
+    "notFoundDescription": "It may have been unpublished, or the link is out of date.",
+    "errorTitle": "Could not load the vacancy",
+    "notSpecified": "Not specified",
+    "nativeLevel": "native",
+    "publishedAgo": "Published {time}",
+    "merged": "The same vacancy was found on {count, plural, one {# platform} other {# platforms}} and is shown once.",
+    "companySize": "Employees: {size}",
+    "facts": {
+      "salary": "Salary",
+      "format": "Format",
+      "employment": "Employment",
+      "seniority": "Level",
+      "location": "Location",
+      "published": "Published",
+      "discovered": "Found"
+    },
+    "sections": {
+      "analysis": "AI analysis",
+      "skills": "Skills",
+      "description": "Description",
+      "requirements": "Requirements",
+      "responsibilities": "Responsibilities",
+      "conditions": "Benefits",
+      "languages": "Languages",
+      "sources": "Sources",
+      "company": "About the company"
+    },
+    "analysis": {
+      "overallLabel": "Overall match {score}",
+      "skillsScore": "Skills",
+      "experienceScore": "Experience",
+      "salaryScore": "Salary",
+      "locationScore": "Location and format",
+      "languageScore": "Languages",
+      "matched": "Matching skills",
+      "missing": "Missing",
+      "strengths": "Strengths",
+      "concerns": "Things to check",
+      "none": "None",
+      "pending": "Analysis is not ready yet",
+      "pendingDescription": "The agent will score this vacancy against your profile soon."
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "welcome": "Welcome back, {name}!",
+    "subtitle": "A summary of your job search",
+    "subtitleActive": "Your AI agent is working for you.",
+    "agent": {
+      "label": "Agent",
+      "on": "active",
+      "off": "off",
+      "mode": "Mode: {mode}. Open Auto Apply settings"
+    },
+    "stats": {
+      "found": "Found",
+      "relevant": "Relevant",
+      "applied": "Applied",
+      "interviews": "Interviews",
+      "awaitingResponse": "Awaiting response",
+      "offers": "Offers",
+      "rejections": "Rejections",
+      "conversionRate": "Interview conversion",
+      "vsPrevious": "vs last {days, plural, one {# day} other {# days}}",
+      "noBase": "Nothing to compare with",
+      "noData": "No data yet",
+      "errorTitle": "Could not load the stats"
+    },
+    "activity": {
+      "title": "Activity",
+      "discovered": "Found",
+      "applied": "Applied",
+      "periodLabel": "Period",
+      "period": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days"
+      },
+      "summary": "Activity chart: {discovered, plural, one {# vacancy} other {# vacancies}} found, {applied, plural, one {# application} other {# applications}}",
+      "emptyTitle": "No activity yet",
+      "emptyDescription": "Once the agent starts finding vacancies, the chart will show up here."
+    },
+    "sources": {
+      "title": "Sources",
+      "emptyTitle": "No source data",
+      "emptyDescription": "Connect job platforms to see their share here.",
+      "connect": "Go to Integrations"
+    },
+    "recent": {
+      "title": "Recent Vacancies",
+      "viewAll": "View all",
+      "emptyTitle": "No vacancies yet",
+      "emptyDescription": "Create a search profile and new vacancies will show up here."
+    },
+    "automation": {
+      "title": "Recent Agent Activity",
+      "viewAll": "View all activity",
+      "applied": "Applied to {title} at {company}",
+      "skipped": "Skipped {title} at {company}",
+      "failed": "Could not apply to {title} at {company}",
+      "kind": {
+        "applied": "Applied",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "match": "Match {score}",
+      "emptyTitle": "The agent has not done anything yet",
+      "emptyDescription": "Turn on Auto Apply and its actions will show up here."
+    }
+  },
+  "automation": {
+    "mode": {
+      "manual": "manual",
+      "assisted": "with confirmation",
+      "automatic": "automatic"
+    },
+    "reason": {
+      "below_threshold": "Below threshold",
+      "excluded_company": "Excluded company",
+      "excluded_keyword": "Stop word",
+      "daily_limit": "Daily limit",
+      "already_applied": "Already applied",
+      "source_error": "Source error",
+      "apply_not_supported": "No API apply"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Profile, language and account security",
+    "tabs": {
+      "profile": "Profile",
+      "security": "Security"
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Basic information about you",
+      "email": "Email",
+      "emailHint": "Email cannot be changed yet",
+      "name": "Name",
+      "namePlaceholder": "How should we call you",
+      "headline": "Job title",
+      "headlinePlaceholder": "E.g. Frontend Developer",
+      "location": "Location",
+      "locationPlaceholder": "E.g. Berlin",
+      "timezone": "Time zone",
+      "timezonePlaceholder": "Select a time zone",
+      "about": "About",
+      "aboutPlaceholder": "A few words about your experience and what you are looking for",
+      "counter": "{count, number} / {max, number}",
+      "updatedAt": "Updated {date}",
+      "reset": "Discard",
+      "saved": "Profile saved"
+    },
+    "language": {
+      "title": "Interface language",
+      "description": "Your choice is saved to your profile.",
+      "label": "Language"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "description": "Devices that are signed in to your account.",
+      "current": "This device",
+      "unknownDevice": "Unknown device",
+      "ip": "IP {ip}",
+      "lastActive": "active {time}",
+      "signedIn": "signed in {date}",
+      "revoke": "Revoke",
+      "revokeDevice": "Revoke session “{device}”",
+      "logoutHere": "Sign out",
+      "confirmTitle": "Revoke this session?",
+      "confirmDescription": "“{device}” will be signed out of your account. Signing in there again will require the password.",
+      "confirmAction": "Revoke session",
+      "confirmCurrentTitle": "Sign out on this device?",
+      "confirmCurrentDescription": "The current session will end and the sign-in page will open.",
+      "confirmCurrentAction": "Sign out",
+      "revoked": "Session revoked",
+      "emptyTitle": "No active sessions",
+      "emptyDescription": "Devices signed in to your account will appear here."
+    }
+  },
+  "devUi": {
+    "title": "Design system",
+    "subtitle": "Primitives and their states. This page exists only in development.",
+    "sections": {
+      "colors": "Colors",
+      "typography": "Typography",
+      "buttons": "Buttons",
+      "inputs": "Inputs",
+      "selection": "Toggles",
+      "tabs": "Tabs",
+      "badges": "Badges and statuses",
+      "cards": "Cards",
+      "table": "Table",
+      "overlays": "Overlays",
+      "feedback": "Loading, empty, error",
+      "avatars": "Avatars and logos",
+      "charts": "Charts and scores"
+    },
+    "sample": {
+      "text": "Fast job search with an AI agent",
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "outline": "Outline",
+      "ghost": "Ghost",
+      "destructive": "Delete",
+      "small": "Small",
+      "loading": "Saving",
+      "disabled": "Disabled",
+      "generateLetter": "Generate letter",
+      "apply": "Apply",
+      "bookmark": "Save vacancy",
+      "openOriginal": "Open original",
+      "search": "Search vacancies…",
+      "searchLabel": "Search vacancies",
+      "position": "Position",
+      "positionPlaceholder": "E.g. Frontend Developer",
+      "salary": "Salary from",
+      "salaryError": "Enter a number",
+      "notes": "Notes",
+      "format": "Work format",
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "office": "Office",
+      "remoteOnly": "Remote only",
+      "withSalary": "With salary only",
+      "mixed": "Some skills",
+      "autoApply": "Auto Apply",
+      "notifications": "Notifications",
+      "minScore": "Minimum match score",
+      "allVacancies": "All Vacancies",
+      "saved": "Saved",
+      "ignored": "Ignored",
+      "board": "Board",
+      "table": "Table",
+      "neutral": "Neutral",
+      "primaryBadge": "Selected",
+      "success": "Match 92%",
+      "warning": "Below threshold",
+      "danger": "Rejected",
+      "info": "Viewed",
+      "agentActive": "Agent active",
+      "agentPaused": "Agent paused",
+      "found": "Found",
+      "relevant": "Relevant",
+      "applied": "Applied",
+      "interviews": "Interviews",
+      "vsLastWeek": "vs last 7 days",
+      "recent": "Recent Vacancies",
+      "recentDescription": "New vacancies from your sources",
+      "viewAll": "View all",
+      "company": "Company",
+      "status": "Status",
+      "match": "Match",
+      "updated": "Updated",
+      "openDialog": "Open dialog",
+      "dialogTitle": "New search profile",
+      "dialogDescription": "Describe which vacancies to look for.",
+      "openConfirm": "Confirmation",
+      "confirmTitle": "Delete search profile?",
+      "confirmDescription": "The profile and its settings will be deleted permanently.",
+      "openSheet": "Side panel",
+      "sheetTitle": "Senior Frontend Developer",
+      "sheetDescription": "Stripe · Remote",
+      "sheetBody": "The vacancy description, requirements and AI analysis go here.",
+      "menu": "Menu",
+      "menuEdit": "Edit",
+      "menuPause": "Pause",
+      "menuDelete": "Delete",
+      "tooltip": "Tooltip",
+      "tooltipText": "Shown on hover and focus",
+      "toastSuccess": "Success",
+      "toastError": "Error",
+      "toastSuccessText": "Profile saved",
+      "toastErrorText": "Could not save",
+      "progress": "Application limit: {used, number} of {total, number}",
+      "emptyTitle": "No vacancies yet",
+      "emptyDescription": "Create a search profile and matching vacancies will appear here.",
+      "emptyAction": "Create profile",
+      "skills": "Skills"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid": "Invalid value",
+    "invalid_email": "Enter a valid email address",
+    "password_too_short": "Password must be at least 8 characters",
+    "password_too_long": "Password is too long",
+    "too_long": "Value is too long",
+    "invalid_timezone": "Unknown time zone",
+    "salary_range": "The minimum cannot be greater than the maximum",
+    "currency_required": "Choose a currency",
+    "search_terms_required": "Add at least one job title, keyword or technology",
+    "too_many": "Too many values"
+  },
+  "errors": {
+    "BAD_REQUEST": "Invalid request",
+    "VALIDATION_FAILED": "Please check the highlighted fields",
+    "UNAUTHENTICATED": "Please sign in",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "FORBIDDEN": "You are not allowed to do this",
+    "ORIGIN_NOT_ALLOWED": "Request rejected for security reasons",
+    "NOT_FOUND": "Not found",
+    "CONFLICT": "Data conflict, please try again",
+    "UNDO_EXPIRED": "Only the latest status change can be undone",
+    "EMAIL_TAKEN": "An account with this email already exists",
+    "RATE_LIMITED": "Too many attempts. Please wait a minute",
+    "SERVICE_UNAVAILABLE": "Service temporarily unavailable",
+    "INTERNAL_ERROR": "Something went wrong. Please try again later",
+    "NETWORK_ERROR": "Cannot reach the server. Check your connection"
+  },
+  "application": {
+    "status": {
+      "discovered": "Discovered",
+      "saved": "Saved",
+      "ready_to_apply": "Ready to apply",
+      "applied": "Applied",
+      "viewed": "Viewed",
+      "responded": "Recruiter responded",
+      "interview": "Interview",
+      "offer": "Offer",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "statusSource": {
+      "manual": "Set manually",
+      "verified": "Verified by an integration",
+      "system": "Set by the agent"
+    },
+    "nextAction": {
+      "apply": "Apply",
+      "follow_up": "Follow up",
+      "reply": "Reply to the recruiter",
+      "interview": "Interview",
+      "test_task": "Do the test task",
+      "offer_decision": "Decide on the offer"
+    },
+    "sentBy": {
+      "manual": "Marked as sent by you",
+      "assisted": "Sent by the agent after your confirmation",
+      "automatic": "Sent by the agent automatically"
+    },
+    "card": {
+      "discovered": "Found {time}",
+      "saved": "Saved {time}",
+      "ready_to_apply": "Ready {time}",
+      "applied": "Applied {time}",
+      "viewed": "Viewed {time}",
+      "responded": "Replied {time}",
+      "rejected": "Rejected {time}",
+      "withdrawn": "Withdrawn {time}",
+      "interview": "Interview scheduled",
+      "interviewTbd": "Date not agreed yet",
+      "offer": "Offer received",
+      "match": "Match"
+    }
+  },
+  "applications": {
+    "title": "Applications",
+    "subtitle": "Every application by status, from a found vacancy to an offer",
+    "loading": "Loading applications…",
+    "view": {
+      "label": "View",
+      "board": "Board",
+      "table": "Table"
+    },
+    "search": "Search applications…",
+    "searchLabel": "Search by company or position",
+    "source": {
+      "label": "Source",
+      "all": "All sources"
+    },
+    "board": {
+      "label": "Applications board by status",
+      "empty": "Empty",
+      "actions": "Actions for the “{title}” application",
+      "moveTo": "Move to…",
+      "openDetails": "Details",
+      "moved": "“{title}” → {status}",
+      "undo": "Undo",
+      "showEarlier": "Show {count, plural, one {# column} other {# columns}} to the left"
+    },
+    "table": {
+      "caption": "Applications",
+      "position": "Position",
+      "company": "Company",
+      "source": "Source",
+      "appliedAt": "Applied",
+      "match": "Match",
+      "salary": "Salary",
+      "status": "Status",
+      "lastActivity": "Last activity",
+      "nextAction": "Next action",
+      "sortBy": "Sort by {column}",
+      "actions": "Actions"
+    },
+    "empty": {
+      "title": "No applications yet",
+      "description": "Save a vacancy or apply to one, and it shows up here.",
+      "action": "Go to vacancies"
+    },
+    "filtered": {
+      "title": "Nothing found",
+      "description": "Change the search or pick another source.",
+      "reset": "Reset search"
+    },
+    "details": {
+      "loading": "Loading the application…",
+      "errorTitle": "Could not load the application",
+      "notFoundTitle": "Application not found",
+      "notFoundDescription": "The link may be out of date.",
+      "status": "Status",
+      "changeStatus": "Change status",
+      "statusChanged": "Status changed: {status}",
+      "nextAction": "Next action",
+      "appliedAt": "Applied",
+      "notApplied": "Not applied yet",
+      "match": "Match",
+      "salary": "Salary",
+      "location": "Location",
+      "source": "Source",
+      "openVacancy": "Open vacancy",
+      "openOn": "Open on {host}",
+      "history": "Status history",
+      "historyFirst": "Added to applications",
+      "notes": "Notes",
+      "notePlaceholder": "What not to forget: contacts, agreements, questions",
+      "noteLabel": "New note",
+      "addNote": "Add note",
+      "noteAdded": "Note added",
+      "noNotes": "No notes yet",
+      "noteCounter": "{count, number} / {max, number}",
+      "coverLetter": "Submitted cover letter",
+      "coverLetterMeta": "{language} · {date}",
+      "noCoverLetter": "No cover letter was sent with this application.",
+      "coverLetterSnapshot": "This is the letter as it was sent; it can no longer be changed.",
+      "letterOrigin": {
+        "ai_generated": "Generated by AI",
+        "ai_edited_by_user": "AI + your edits",
+        "user_written": "Written by you"
+      }
+    }
+  },
+  "autoApply": {
+    "title": "Auto Apply",
+    "subtitle": "Configure your AI agent to apply to the best matching jobs",
+    "master": {
+      "title": "Auto Apply",
+      "on": "Enabled",
+      "off": "Disabled",
+      "today": "Today {count, number} of {limit, number}",
+      "lastRun": "Last run {time}",
+      "turnedOn": "Auto Apply is on",
+      "turnedOff": "Auto Apply is off"
+    },
+    "mode": {
+      "title": "Mode",
+      "changed": "Mode: {mode}",
+      "manual": {
+        "title": "Manual",
+        "description": "The agent finds and scores vacancies; you apply yourself."
+      },
+      "assisted": {
+        "title": "Assisted",
+        "description": "The agent prepares the application and letter and sends them only after you confirm."
+      },
+      "automatic": {
+        "title": "Automatic",
+        "description": "The agent applies on its own to vacancies that pass every rule."
+      }
+    },
+    "confirm": {
+      "title": "Allow automatic applications?",
+      "description": "The agent will send applications on your behalf by itself: only to vacancies that pass every rule, no more than {limit, plural, one {# application} other {# applications}} a day and only through platforms that officially allow applying. You can turn it off at any time.",
+      "confirm": "Allow"
+    },
+    "rules": {
+      "title": "Application Rules",
+      "dailyLimit": "Daily application limit",
+      "dailyLimitValue": "{count, plural, one {# application} other {# applications}} per day",
+      "minScore": "Minimum match score",
+      "minScoreThumb": "Minimum match score, %",
+      "minSalary": "Minimum salary",
+      "minSalaryAny": "Any",
+      "currency": "Currency",
+      "locations": "Locations",
+      "anyLocation": "Any",
+      "employment": "Employment type",
+      "anyEmployment": "Any",
+      "excludedCompanies": "Excluded companies",
+      "companiesCount": "{count, plural, one {# company excluded} other {# companies excluded}}",
+      "excludedKeywords": "Excluded keywords",
+      "keywordsCount": "{count, plural, one {# keyword} other {# keywords}}",
+      "noneExcluded": "None",
+      "profiles": "Search profiles",
+      "allProfiles": "All profiles",
+      "language": "Application language",
+      "languages": {
+        "auto": "Same as the vacancy",
+        "ru": "Russian",
+        "en": "English"
+      },
+      "tone": "Cover letter tone",
+      "tones": {
+        "formal": "Professional",
+        "friendly": "Friendly",
+        "concise": "Concise",
+        "enthusiastic": "Enthusiastic"
+      },
+      "instructions": "Custom letter instructions",
+      "instructionsPlaceholder": "For example: mention design system work, keep it under 150 words",
+      "edit": "Edit: {rule}",
+      "safety": "The agent will never apply without meeting all rules above.",
+      "saved": "Rules saved",
+      "reset": "Discard changes",
+      "dialogs": {
+        "locations": {
+          "description": "An empty list means any location.",
+          "formats": "Work format",
+          "places": "Cities and regions",
+          "placesPlaceholder": "For example, Berlin"
+        },
+        "employment": {
+          "description": "Nothing selected means any type."
+        },
+        "excludedCompanies": {
+          "description": "The agent never applies to these companies.",
+          "placeholder": "Company name"
+        },
+        "excludedKeywords": {
+          "description": "The agent skips vacancies with these words.",
+          "placeholder": "Word or phrase"
+        },
+        "profiles": {
+          "description": "Nothing selected means all active profiles.",
+          "empty": "No search profiles yet."
+        }
+      },
+      "save": "Save rules"
+    },
+    "sources": {
+      "title": "Sources",
+      "description": "Platforms the agent may apply through",
+      "allowed": "Allowed",
+      "blocked": "Not allowed",
+      "toggle": "Auto Apply through {source}",
+      "notConnected": "Not connected",
+      "noneConnected": "No platform is connected yet: until one is, the agent will not send a single application.",
+      "toIntegrations": "Open integrations",
+      "more": "More sources are coming later",
+      "applyUnsupported": "This platform does not support applying, search only"
+    },
+    "activity": {
+      "title": "Recent Automation Activity",
+      "viewAll": "View all activity",
+      "emptyTitle": "The agent has not done anything yet",
+      "emptyDescription": "Once the agent starts working, its applications and skips show up here."
+    },
+    "log": {
+      "title": "All agent activity",
+      "description": "Applications, skips and failures with reasons",
+      "filter": "Show",
+      "all": "All",
+      "shown": "Showing {shown, number} of {total, number}",
+      "loadMore": "Show more",
+      "emptyTitle": "No entries",
+      "emptyDescription": "Pick another filter."
+    },
+    "notAvailable": {
+      "title": "Auto Apply is not available yet",
+      "description": "Settings appear once the automation server is running."
+    }
+  },
+  "automationLog": {
+    "kind": {
+      "applied": "Applied",
+      "assisted_pending": "Awaiting confirmation",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "text": {
+      "applied": "Applied to {title} at {company}",
+      "assisted_pending": "Application ready for {title} at {company}",
+      "skipped": "Skipped {title} at {company}",
+      "failed": "Could not apply to {title} at {company}"
+    },
+    "score": "score {score}",
+    "match": "Match {score}",
+    "via": "via {source}"
+  },
+  "searchProfiles": {
+    "title": "Search Profiles",
+    "subtitle": "What and where to search: positions, skills, salary, sources",
+    "create": "New profile",
+    "loading": "Loading profiles…",
+    "status": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "frequency": {
+      "manual": "Manual only",
+      "hourly": "Every hour",
+      "every_6_hours": "Every 6 hours",
+      "daily": "Once a day",
+      "weekly": "Once a week"
+    },
+    "card": {
+      "lastRun": "Last search {time}",
+      "neverRun": "Not searched yet",
+      "found": "{count, number} found",
+      "titles": "Positions",
+      "technologies": "Technologies",
+      "conditions": "Conditions",
+      "sources": "Sources",
+      "any": "No restrictions",
+      "salaryRange": "{min} – {max}",
+      "salaryFrom": "from {amount}",
+      "salaryTo": "up to {amount}",
+      "englishUpTo": "English up to {level}",
+      "excluded": "Exclude: {words}",
+      "actions": "Actions for the “{name}” profile"
+    },
+    "actions": {
+      "edit": "Edit",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "paused": "“{name}” is paused",
+      "resumed": "“{name}” is searching again",
+      "deleted": "“{name}” deleted"
+    },
+    "confirmDelete": {
+      "title": "Delete the “{name}” profile?",
+      "description": "Searching by it stops. Vacancies it already found stay in the feed.",
+      "confirm": "Delete"
+    },
+    "empty": {
+      "title": "No search profiles yet",
+      "description": "Describe the job you are looking for, and the agent starts collecting matching vacancies.",
+      "action": "Create profile"
+    },
+    "form": {
+      "createTitle": "New search profile",
+      "editTitle": "Profile “{name}”",
+      "description": "An empty field means no restriction.",
+      "main": "Basics",
+      "search": "What to search for",
+      "conditions": "Conditions",
+      "name": "Name",
+      "namePlaceholder": "For example, Senior Frontend",
+      "titles": "Job titles",
+      "titlesPlaceholder": "For example, Frontend Developer",
+      "keywords": "Keywords",
+      "keywordsPlaceholder": "For example, design system",
+      "technologies": "Technologies",
+      "technologiesPlaceholder": "For example, React",
+      "excludedKeywords": "Excluded keywords",
+      "excludedKeywordsPlaceholder": "For example, PHP",
+      "salaryMin": "Salary from",
+      "salaryMax": "Salary up to",
+      "currency": "Currency",
+      "locations": "Locations",
+      "locationsPlaceholder": "For example, Berlin",
+      "workFormats": "Work format",
+      "employmentTypes": "Employment",
+      "seniority": "Level",
+      "englishLevel": "English requirement — at most",
+      "anyLevel": "Any",
+      "sources": "Sources",
+      "sourcesHint": "A platform is searched once it is connected in Integrations.",
+      "frequency": "How often to search",
+      "create": "Create profile",
+      "save": "Save",
+      "created": "Profile “{name}” created",
+      "updated": "Profile “{name}” saved",
+      "discard": {
+        "title": "Close without saving?",
+        "description": "Your changes to this profile will be lost.",
+        "confirm": "Discard",
+        "cancel": "Keep editing"
+      }
+    }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "subtitle": "Job platforms and their connection",
+    "notice": "Integrations do not work yet: connecting arrives in upcoming updates. The cards show what is planned, not what JobJam can already do.",
+    "groups": {
+      "available": "First in line",
+      "soon": "Coming soon"
+    },
+    "status": {
+      "not_connected": "Not connected",
+      "connected": "Connected",
+      "expired": "Access expired",
+      "revoked": "Access revoked",
+      "error": "Error",
+      "coming_soon": "Coming soon"
+    },
+    "planned": "Planned",
+    "capabilities": {
+      "search": "Search",
+      "apply": "Apply",
+      "statusSync": "Status sync"
+    },
+    "connect": "Connect",
+    "connectLabel": "Connect {source}",
+    "description": {
+      "mock": "Test source for development",
+      "hh": "The largest job board in Russia and the CIS",
+      "habr": "IT jobs from Habr",
+      "telegram": "Job channels on Telegram",
+      "linkedin": "International professional network",
+      "indeed": "International job aggregator",
+      "rss": "Any RSS feed with vacancies",
+      "greenhouse": "Public company job boards on Greenhouse",
+      "lever": "Public company job boards on Lever",
+      "ashby": "Public company job boards on Ashby"
+    },
+    "notes": {
+      "official_api": "Through the official API",
+      "requires_account": "Requires signing in to your account there",
+      "public_api": "Open platform API, no sign-in",
+      "public_channels": "Public channels only",
+      "apply_manual": "Apply manually on the platform's site",
+      "authorized_only": "Only through methods the platform authorizes, once available",
+      "docs_review": "Capabilities are being checked against the official docs"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependencies allowed to run install scripts (pnpm blocks all others).
+allowBuilds:
+  # next-intl tooling deps; both ship prebuilt platform binaries.
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  '@swc/core': false
+  esbuild: true
+  # Optional native msgpack speed-up for BullMQ; ships prebuilt binaries, no build needed.
+  msgpackr-extract: false
+  prisma: true
+
+# Only install versions published at least 14 days ago (minutes).
+minimumReleaseAge: 20160

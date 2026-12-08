@@ -19,3 +19,6 @@ storage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Prisma generated client
+packages/database/src/generated/

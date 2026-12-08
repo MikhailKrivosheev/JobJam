@@ -51,14 +51,29 @@ Dependency direction: `apps/* → packages/*`; `packages/shared` depends on noth
 - **Logging**: `nestjs-pino`, JSON in prod / pretty in dev, request id per request,
   redaction of `authorization`, `cookie`, `password`, `token`, `apiKey` paths.
 - **Config**: env parsed once at boot with a Zod schema; app refuses to start on invalid env.
-- **Rate limiting**: `@nestjs/throttler` (Redis storage in prod), stricter limits on auth routes.
+- **Rate limiting**: `@nestjs/throttler` (Redis storage in prod), stricter limits on auth routes:
+  per client IP and, for credential endpoints, per (normalized email + client IP). There is
+  deliberately no cross-IP per-email lock: it would let anyone keep a victim locked out.
+- **Client IP** (input of every per-IP limit) must be real and unspoofable. The Next `/api/*`
+  rewrite neither adds nor sanitizes `X-Forwarded-For`, so the API sees Next's socket and any
+  client-sent header passes through. Production therefore requires a trusted reverse proxy in front
+  of web and api that **overwrites** `X-Forwarded-For` with the real client address (e.g. nginx
+  `proxy_set_header X-Forwarded-For $remote_addr;`), and `TRUST_PROXY` set to exactly that proxy
+  (address or hop count). `TRUST_PROXY=true` (trust everyone) is rejected in production; without
+  such a proxy keep `TRUST_PROXY=false` (spoofing impossible, limits shared by all clients).
 
 ### Authentication & sessions
 
 - Email + password. Passwords hashed with **argon2id**.
 - **Server-side sessions**: random 256-bit token in an `HttpOnly; Secure; SameSite=Lax`
   cookie; only its SHA-256 hash is stored in `Session`. Revocable, no JWT key management,
-  logout-everywhere is trivial. Sliding expiration.
+  logout-everywhere is trivial.
+- **Session lifetime**: an idle timeout that slides with activity (`expiresAt`, 30 days) capped by
+  an absolute maximum from sign-in (`absoluteExpiresAt`, 90 days). The cookie is issued once at
+  sign-in and expires at the absolute deadline; it is never renewed. Validity is decided only on
+  the server, so sliding works no matter which client makes the request — including server-side
+  fetches from Next.js RSC, whose `Set-Cookie` never reaches the browser.
+- `SESSION_COOKIE_SECURE=false` is rejected in production.
 - CSRF: SameSite=Lax + `Origin` check on state-changing requests.
 - OAuth (Google/GitHub) is added later as additional `Account` rows linked to `User`.
 - Audit log (`AuditLog`) for sign-in, sign-out, password change, integration connect/disconnect,
@@ -76,7 +91,8 @@ not someone else's data (IDOR protection). Covered by integration tests per modu
   `vacancy-discovery`, `source-sync`, `vacancy-normalize`, `vacancy-dedup`, `ai-analysis`,
   `cover-letter`, `application-submit`, `application-status-sync`, `notifications`.
 - Defaults: 5 attempts, exponential backoff, `removeOnComplete` with retention, failed jobs kept
-  (dead-letter = failed set + `AutomationLog` record).
+  for 30 days / 10k per queue (dead-letter = failed set + durable `AutomationLog` record; Redis runs
+  with `noeviction`, so nothing in it may grow unbounded).
 - **Idempotency**: deterministic `jobId` (e.g. `submit:{userId}:{vacancyId}`) + DB unique
   constraints (`Application(userId, vacancyId)`) as the final guard.
 - **Per-user fairness**: per-source rate limiters; daily application limits enforced in the
@@ -114,9 +130,11 @@ interface JobSourceAdapter {
 - `Vacancy` is the canonical (deduplicated) opportunity; `VacancySource` is one sighting on one
   platform (`source`, `externalId`, `url`, raw payload) with `@@unique([source, externalId])`.
 - Dedup key: normalized company + normalized title + location bucket (+ salary bucket), with a
-  fuzzy fallback (trigram similarity in Postgres) inside a recent time window.
+  fuzzy fallback (trigram similarity in Postgres) inside a recent time window. The exact key is
+  `@unique`, so concurrent normalize jobs upsert instead of creating twins; the fuzzy step is
+  best-effort and merges afterwards.
 - Vacancies are global (shared between users); user-specific state lives in `VacancyMatch`,
-  `SavedVacancy`, `IgnoredVacancy`, `Application`.
+  `IgnoredVacancy`, `Application` ("saved" is an application, see §9; `SavedVacancy` is legacy).
 
 ## 7. AI engine
 
@@ -141,8 +159,15 @@ interface JobSourceAdapter {
   React Hook Form + Zod (schemas from `@jobjam/shared`), Zustand only for cross-page client state.
 - Feature-Sliced-inspired structure inside `src/`: `app/` (routes), `widgets/`, `features/`,
   `entities/`, `shared/` (api client, ui re-exports, lib).
-- The web app calls the API directly from the browser with `credentials: 'include'`; in dev
-  Next rewrites `/api/*` to the API to stay same-origin (cookies, no CORS).
+- The browser always calls the API same-origin at `/api/v1` with `credentials: 'include'`, so the
+  session cookie stays first-party and no CORS is needed. In development Next rewrites `/api/*` to
+  `API_URL`. **Production requires a trusted reverse proxy** (nginx / Caddy / load balancer) in
+  front of web and api that routes `/api/*` straight to the API and overwrites `X-Forwarded-For`
+  with the real client address (see §3, client IP). Using only the Next rewrite in production is not
+  allowed: the API would not get real, unspoofable client IPs. Server components call `API_URL`
+  directly and forward the browser's cookies.
+- Pages get baseline security headers from Next (`X-Frame-Options: DENY` / `frame-ancestors
+  'none'`, `nosniff`, `Referrer-Policy`); full CSP is Phase 8.
 - **i18n**: `next-intl`, Russian is the default locale, English is switchable. Locale is kept in
   a cookie (+ `User.locale`), not in the URL — the app lives behind auth. No user-facing string is
   hard-coded in components; messages live in `apps/web/messages/{ru,en}.json`. The API returns
@@ -160,6 +185,40 @@ interface JobSourceAdapter {
 
 UUID v7 primary keys, `createdAt/updatedAt`, soft delete (`deletedAt`) on user-authored content
 (profiles, resumes, search profiles, applications), indexes on all foreign keys and feed filters.
+All timestamps are `timestamptz` (stored in UTC, safe for per-user time-zone arithmetic in SQL).
+
+- **Owner consistency**: a child row's `userId` must equal its parent's. Enforced by composite
+  foreign keys `(parentId, userId) → (id, userId)` where the relation cascades
+  (`ResumeVersion → Resume`, `ApplicationStatusHistory → Application`). Optional `SetNull`
+  references cannot be composite (it would null `userId`), so for `Application.resumeId`,
+  `Application.coverLetterId`, `VacancyMatch.searchProfileId`, `AutomationLog.applicationId` the
+  service must load the referenced row with `{ id, userId }` before writing, and each module gets an
+  integration test that a foreign id is rejected.
+- **Application status vs. submission**: `Application.status` is the CRM pipeline of master
+  prompt §4.8 — `discovered, saved, ready_to_apply, applied, viewed, responded, interview, offer,
+  rejected, withdrawn` (one list, `APPLICATION_STATUSES` in `@jobjam/shared`, the same Prisma enum).
+  How far the sending itself got is a separate nullable `Application.submissionState`
+  (`draft, queued, submitted, failed`); it is not a board column. `Application.mode` says who sent
+  it; a status set by hand to "applied" records the user, never the agent. Shared ↔ Prisma enum
+  parity and seeded `JobSource.key` ⊂ `SOURCE_KEYS` are covered by tests.
+  `Application.mode` is nullable without a default: null until the application is sent.
+- **"Saved" is an application in status `saved`** (decision 2026-12-08, review T2). Saving a
+  vacancy creates its application in `saved` (or moves one from `discovered`); unsaving removes it
+  only while it is still in `saved`. Past `saved` the application is "in progress": save / unsave do
+  not touch it and the vacancy is not in the "Saved" tab, so that tab and the board's "Saved" column
+  always list the same vacancies. `VacancyUserState.saved` stays in the API as a derived field
+  (`savedFromApplication`). The `SavedVacancy` table is redundant and is dropped together with the
+  first real save API (Phase 3, or Phase 5 if saving ships with the applications API); until then
+  nothing writes to it.
+- **Undo of a status change** reverts that exact change (`revertApplicationStatusChange`): every
+  field comes back from before it (status, `appliedAt`, `mode`, `submissionState`, next step) and
+  its history entry is removed; only the latest change can be undone. The API keeps what it needs
+  to restore (Phase 5).
+- **Soft delete vs. unique constraints**: unique constraints cover soft-deleted rows too.
+  `Application(userId, vacancyId)` — re-applying restores the existing row (clears `deletedAt`)
+  instead of inserting. `User.email` — deleting an account anonymizes the email
+  (e.g. `deleted+{id}@invalid`) in the same transaction as setting `deletedAt`, which frees the
+  address.
 
 ## 10. Security checklist (applies to every phase)
 
